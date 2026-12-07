@@ -157,3 +157,235 @@ grant update (full_name) on public.profiles to authenticated;
 --   set role = 'admin'
 --   where id = (select id from auth.users where email = 'YOUR_EMAIL_HERE');
 -- ---------------------------------------------------------------------------
+
+-- ===========================================================================
+-- PHASE 4: ROW LEVEL SECURITY
+-- ===========================================================================
+--
+-- Three separate checks decide whether a query succeeds:
+--
+--   Grants        — may this role attempt this operation on this table at all?
+--   RLS policies — which rows may it see or change?
+--   Column grants — which columns may it actually write?
+--
+-- A query must pass all three. Grants are checked first, then RLS, then the
+-- column list. Grants alone never keep one user out of another user's rows,
+-- and policies alone are useless if the role has no grant. That is why both
+-- appear below.
+--
+-- Safe to re-run: every policy is dropped first.
+
+-- ---------------------------------------------------------------------------
+-- Step 1: remove the default privileges
+--
+-- Supabase grants anon and authenticated broad access to every table in the
+-- public schema by default. Revoking that first means the grants in Step 2 are
+-- the complete list of what is allowed — anything not listed is denied.
+-- ---------------------------------------------------------------------------
+revoke all on all tables in schema public from anon;
+revoke all on all tables in schema public from authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Step 2: hand back only what each table needs
+--
+-- These are layer one: which operations a role may attempt. They say nothing
+-- about which rows — that is what the policies in Step 4 decide.
+-- ---------------------------------------------------------------------------
+
+-- Products: readable by everyone, including logged-out visitors, so the
+-- catalog works without an account.
+grant select on public.products to anon, authenticated;
+
+-- Products: writing needs an admin. A grant cannot express "admins only", so
+-- this is deliberately broad and the admin policies in Step 4 are what
+-- actually restrict it.
+grant insert, update, delete on public.products to authenticated;
+
+-- Cart: a signed-in user manages their own cart rows (RLS keeps them to their
+-- own rows, and guests get nothing).
+grant select, insert, update, delete on public.cart_items to authenticated;
+
+-- Orders: users read their own, admins read all and change status.
+-- No INSERT on purpose — orders are created only by place_order() in Phase 5,
+-- a security definer function that inserts on the user's behalf.
+grant select, update on public.orders to authenticated;
+
+-- Order lines: readable (only through orders the user is allowed to see).
+-- No INSERT on purpose for the same reason — place_order() writes them in
+-- Phase 5.
+grant select on public.order_items to authenticated;
+
+-- Profiles: read, plus update of ONE column. The column-level grant is what
+-- stops a user from setting their own role to 'admin'. Re-granted here because
+-- the revoke in Step 1 removed the Phase 3 version of it.
+grant select on public.profiles to authenticated;
+grant update (full_name) on public.profiles to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Step 3: turn row level security on
+--
+-- From here on each table returns no rows unless a policy allows them. The
+-- table owner (and security definer functions like handle_new_user() and
+-- is_admin()) still bypass RLS, which is intended.
+-- ---------------------------------------------------------------------------
+alter table public.profiles enable row level security;
+alter table public.products enable row level security;
+alter table public.cart_items enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+
+-- ---------------------------------------------------------------------------
+-- Step 4: policies
+-- ---------------------------------------------------------------------------
+
+-- Products ------------------------------------------------------------------
+
+-- The catalog is public: anyone, signed in or not, can read every product.
+drop policy if exists "Anyone can read products" on public.products;
+create policy "Anyone can read products"
+  on public.products
+  for select
+  to anon, authenticated
+  using (true);
+
+-- Only admins may add products.
+drop policy if exists "Admins can insert products" on public.products;
+create policy "Admins can insert products"
+  on public.products
+  for insert
+  to authenticated
+  with check (is_admin());
+
+-- Only admins may edit products (using = which rows, with check = the result).
+drop policy if exists "Admins can update products" on public.products;
+create policy "Admins can update products"
+  on public.products
+  for update
+  to authenticated
+  using (is_admin())
+  with check (is_admin());
+
+-- Only admins may delete products.
+drop policy if exists "Admins can delete products" on public.products;
+create policy "Admins can delete products"
+  on public.products
+  for delete
+  to authenticated
+  using (is_admin());
+
+-- Cart items ----------------------------------------------------------------
+
+-- Each user sees only their own cart rows.
+drop policy if exists "Users read own cart" on public.cart_items;
+create policy "Users read own cart"
+  on public.cart_items
+  for select
+  to authenticated
+  using (user_id = auth.uid());
+
+-- A user may only add rows that belong to them (no adding to someone's cart).
+drop policy if exists "Users add to own cart" on public.cart_items;
+create policy "Users add to own cart"
+  on public.cart_items
+  for insert
+  to authenticated
+  with check (user_id = auth.uid());
+
+-- A user may change only their own rows, and cannot reassign them to someone
+-- else (the with check re-tests user_id on the new row).
+drop policy if exists "Users change own cart" on public.cart_items;
+create policy "Users change own cart"
+  on public.cart_items
+  for update
+  to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- A user may delete only their own cart rows.
+drop policy if exists "Users remove from own cart" on public.cart_items;
+create policy "Users remove from own cart"
+  on public.cart_items
+  for delete
+  to authenticated
+  using (user_id = auth.uid());
+
+-- Orders --------------------------------------------------------------------
+
+-- Users see their own orders; admins see every order.
+drop policy if exists "Users read own orders" on public.orders;
+create policy "Users read own orders"
+  on public.orders
+  for select
+  to authenticated
+  using (user_id = auth.uid() or is_admin());
+
+-- Only admins may change an order (in practice, its status).
+drop policy if exists "Admins update order status" on public.orders;
+create policy "Admins update order status"
+  on public.orders
+  for update
+  to authenticated
+  using (is_admin())
+  with check (is_admin());
+
+-- There is deliberately no INSERT or DELETE policy on orders: those operations
+-- are refused by RLS for everyone, and orders only come into existence through
+-- place_order() in Phase 5 (security definer bypasses RLS by design).
+
+-- Order items ---------------------------------------------------------------
+
+-- A user can read an order line only if the order it belongs to is theirs.
+-- The exists() walks to the parent order; because that subquery is itself
+-- subject to the orders policy, the owner/admin rule is applied there too.
+drop policy if exists "Users read own order items" on public.order_items;
+create policy "Users read own order items"
+  on public.order_items
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.orders o
+      where o.id = order_items.order_id
+        and (o.user_id = auth.uid() or is_admin())
+    )
+  );
+
+-- Again no INSERT or DELETE policy: place_order() creates these lines in
+-- Phase 5, and nothing in the browser may.
+
+-- Profiles ------------------------------------------------------------------
+
+-- A user reads their own profile; admins read all of them.
+drop policy if exists "Users read own profile" on public.profiles;
+create policy "Users read own profile"
+  on public.profiles
+  for select
+  to authenticated
+  using (id = auth.uid() or is_admin());
+
+-- A user may update their own profile row — but only the columns they hold a
+-- grant for. Phase 3's column grant allows full_name and nothing else, so an
+-- attempt to change role is rejected at the privilege stage before RLS even
+-- matters. The row policy and the column grant protect different things.
+drop policy if exists "Users update own name" on public.profiles;
+create policy "Users update own name"
+  on public.profiles
+  for update
+  to authenticated
+  using (id = auth.uid())
+  with check (id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Summary of the three layers
+--
+-- Grants answer "may this role attempt this operation on this table?" — the
+-- first gate, and the one that makes the whole app's surface small: anon may
+-- only read products, authenticated may read a few tables and write its own
+-- cart. RLS answers "which rows?" — even with a SELECT grant a user sees only
+-- their own cart, orders and profile, while admins see everyone's. Column
+-- grants answer "which columns?" — the profiles UPDATE grant lists full_name,
+-- so role stays out of reach no matter what the row policy allows. A statement
+-- must satisfy all three: privilege checked, then row policy, then column
+-- list, and failing any one of them ends in an error and no change.
+-- ---------------------------------------------------------------------------
