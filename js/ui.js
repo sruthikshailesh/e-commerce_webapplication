@@ -17,6 +17,12 @@ export function showMessage(element, text, kind) {
   element.hidden = false;
 }
 
+// Phase 8: the same info message, plus a CSS pulse used for "Loading…" text.
+export function showLoading(element, text) {
+  showMessage(element, text, "info");
+  if (element) element.classList.add("loading");
+}
+
 export function hideMessage(element) {
   if (!element) return;
   element.hidden = true;

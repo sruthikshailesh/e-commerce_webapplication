@@ -1,13 +1,13 @@
 // Phase 6: the product catalog shown on index.html.
 import { supabase } from "./supabase.js";
-import { formatMoney, productImage, showMessage } from "./ui.js";
+import { formatMoney, productImage, showLoading, showMessage } from "./ui.js";
 
 export async function initCatalog() {
   const list = document.getElementById("product-list");
   const message = document.getElementById("catalog-msg");
   if (!list || !message) return;
 
-  showMessage(message, "Loading products…", "info");
+  showLoading(message, "Loading products…");
 
   const { data, error } = await supabase
     .from("products")
@@ -21,6 +21,7 @@ export async function initCatalog() {
 
   if (!data || data.length === 0) {
     showMessage(message, "No products yet.", "info");
+    message.classList.add("empty-state");
     return;
   }
 

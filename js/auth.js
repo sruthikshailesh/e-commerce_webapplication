@@ -87,8 +87,10 @@ export async function buildNav() {
 
   nav.textContent = "";
 
-  const bar = document.createElement("div");
+  // A real <nav> element (not a plain div) with a label for screen readers.
+  const bar = document.createElement("nav");
   bar.className = "nav";
+  bar.setAttribute("aria-label", "Main navigation");
 
   const brand = document.createElement("a");
   brand.href = "index.html";
@@ -96,10 +98,18 @@ export async function buildNav() {
   brand.textContent = "Shop";
   bar.appendChild(brand);
 
-  function addLink(label, href) {
+  // Which page is open? Used only to highlight the matching link.
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+
+  function addLink(label, href, extraClass) {
     const a = document.createElement("a");
     a.href = href;
     a.textContent = label;
+    if (extraClass) a.classList.add(extraClass);
+    if (href === currentPage) {
+      a.classList.add("active");
+      a.setAttribute("aria-current", "page");
+    }
     bar.appendChild(a);
   }
 
@@ -110,7 +120,7 @@ export async function buildNav() {
 
     // Admin link only for admins. Hiding it is a convenience, not security —
     // the real protection is RLS (Phase 4) plus requireAdmin() above.
-    if (profile && profile.role === "admin") addLink("Admin", "admin.html");
+    if (profile && profile.role === "admin") addLink("Admin", "admin.html", "nav-admin");
 
     const logoutButton = document.createElement("button");
     logoutButton.type = "button";
