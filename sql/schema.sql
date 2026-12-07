@@ -1,0 +1,3 @@
+-- E-Commerce Store schema
+-- Run this file in the Supabase SQL Editor.
+-- Phase 2 onwards adds tables, triggers, functions and policies here.

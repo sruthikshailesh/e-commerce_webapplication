@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Product catalog</h1>
+    <p class="muted">Phase 1 connection test.</p>
+    <div id="output"></div>
+  </main>
+
+  <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
+
+    const output = document.getElementById("output");
+
+    const { data, error } = await supabase.from("products").select("*");
+
+    if (error) {
+      output.innerHTML =
+        '<p class="msg error">Query error: ' + error.message + "</p>";
+      console.error(error);
+    } else {
+      output.innerHTML =
+        "<p class=\"msg success\">Query OK — rows: " +
+        data.length +
+        "</p><pre>" +
+        JSON.stringify(data, null, 2) +
+        "</pre>";
+    }
+  </script>
+</body>
+</html>
