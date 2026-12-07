@@ -11,15 +11,19 @@
 
   <main class="container">
     <h1>My orders</h1>
-    <p class="muted">Built in Phase 6.</p>
+
+    <p id="orders-msg" class="msg info" role="status">Loading your orders…</p>
+    <div id="orders-list" class="orders-list"></div>
   </main>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
     import { buildNav, requireLogin } from "./js/auth.js";
+    import { initOrdersPage } from "./js/orders.js";
     buildNav();
     requireLogin();
+    initOrdersPage();
   </script>
 </body>
 </html>
