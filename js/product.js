@@ -1,7 +1,7 @@
 // Phase 6: the product detail page (product.html?id=123).
 import { supabase } from "./supabase.js";
 import { getCurrentUser } from "./auth.js";
-import { formatMoney, productImage, showMessage } from "./ui.js";
+import { formatMoney, productImage, showLoading, showMessage } from "./ui.js";
 
 export async function initProductPage() {
   const message = document.getElementById("product-msg");
@@ -20,7 +20,7 @@ export async function initProductPage() {
   }
 
   // ------------------------------------------------------------- load it
-  showMessage(message, "Loading product…", "info");
+  showLoading(message, "Loading product…");
 
   const { data: product, error } = await supabase
     .from("products")

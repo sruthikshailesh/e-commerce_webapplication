@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product — Shop</title>
+  <title>Product · E-Commerce Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="nav"></div>
 
   <main class="container">
-    <p><a class="back-link" href="index.html">← Back to catalog</a></p>
+    <p class="back-row"><a class="back-link" href="index.html">← Back to catalog</a></p>
 
     <p id="product-msg" class="msg info" role="status">Loading product…</p>
 
@@ -19,9 +22,9 @@
 
       <div class="product-info">
         <h1 id="product-name"></h1>
-        <p id="product-description" class="description"></p>
         <p id="product-price" class="price"></p>
         <p id="product-stock" class="stock"></p>
+        <p id="product-description" class="description"></p>
 
         <div class="add-row">
           <label class="qty-label">
@@ -35,6 +38,10 @@
       </div>
     </article>
   </main>
+
+  <footer class="site-footer">
+    <p>E-Commerce Store · 2026</p>
+  </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
