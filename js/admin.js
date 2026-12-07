@@ -7,7 +7,7 @@
 // normal user deleted requireAdmin() or edited this file, their INSERT/UPDATE/
 // DELETE would still fail with a row-level security error.
 import { supabase } from "./supabase.js";
-import { formatMoney, showMessage } from "./ui.js";
+import { formatMoney, showLoading, showMessage } from "./ui.js";
 
 const STATUSES = ["pending", "paid", "shipped", "delivered", "cancelled"];
 
@@ -27,6 +27,7 @@ function setupProductForm() {
   const submit = document.getElementById("product-submit");
   const cancel = document.getElementById("product-cancel");
   const message = document.getElementById("product-form-msg");
+  const mode = document.getElementById("product-form-mode");
   if (!form || !submit) return;
 
   // form.elements.<name> is the input with that name (plain form.name would
@@ -37,6 +38,7 @@ function setupProductForm() {
     form.reset();
     editingId = null;
     submit.textContent = "Add product";
+    if (mode) mode.textContent = "Adding a new product";
     if (cancel) cancel.hidden = true;
   }
 
@@ -103,6 +105,7 @@ function setupProductForm() {
     fields.stock.value = product.stock;
     fields.image_url.value = product.image_url || "";
     submit.textContent = "Save changes";
+    if (mode) mode.textContent = "Editing product #" + product.id;
     if (cancel) cancel.hidden = false;
     form.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -113,7 +116,7 @@ async function loadProducts() {
   const message = document.getElementById("products-msg");
   if (!body || !message) return;
 
-  showMessage(message, "Loading products…", "info");
+  showLoading(message, "Loading products…");
 
   const { data, error } = await supabase
     .from("products")
@@ -199,7 +202,7 @@ async function loadOrders() {
   const message = document.getElementById("orders-msg");
   if (!body || !message) return;
 
-  showMessage(message, "Loading orders…", "info");
+  showLoading(message, "Loading orders…");
 
   // Again no user filter: the admin policy on orders lets an admin read all.
   const { data, error } = await supabase

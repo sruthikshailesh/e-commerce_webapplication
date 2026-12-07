@@ -3,60 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Shop</title>
+  <title>Admin · E-Commerce Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="nav"></div>
 
   <main class="container">
-    <h1>Admin</h1>
+    <header class="page-hero">
+      <h1>Admin</h1>
+      <p>Manage the catalog and move orders through their statuses.</p>
+    </header>
 
     <!-- ---------------------------------------------------- Products -->
-    <section class="admin-section">
-      <h2>Products</h2>
+    <section class="admin-section" aria-labelledby="products-heading">
+      <h2 id="products-heading">Products</h2>
 
-      <form id="product-form" class="card admin-form">
-        <label>
-          Name
-          <input type="text" name="name" required />
-        </label>
-        <label>
-          Description
-          <input type="text" name="description" />
-        </label>
-        <label>
-          Price
-          <input type="number" name="price" min="0" step="0.01" required />
-        </label>
-        <label>
-          Stock
-          <input type="number" name="stock" min="0" step="1" required />
-        </label>
-        <label>
-          Image URL
-          <input type="url" name="image_url" placeholder="https://…" />
-        </label>
+      <div class="card admin-card">
+        <form id="product-form" class="admin-form">
+          <p id="product-form-mode" class="form-mode">Adding a new product</p>
 
-        <div class="form-actions">
-          <button type="submit" id="product-submit">Add product</button>
-          <button type="button" id="product-cancel" class="link-btn" hidden>
-            Cancel edit
-          </button>
-        </div>
-        <p id="product-form-msg" class="msg" role="status" hidden></p>
-      </form>
+          <label>
+            Name
+            <input type="text" name="name" required />
+          </label>
+          <label>
+            Price
+            <input type="number" name="price" min="0" step="0.01" required />
+          </label>
+          <label>
+            Stock
+            <input type="number" name="stock" min="0" step="1" required />
+          </label>
+          <label>
+            Image URL
+            <input type="url" name="image_url" placeholder="https://…" />
+          </label>
+          <label class="field-wide">
+            Description
+            <input type="text" name="description" />
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" id="product-submit">Add product</button>
+            <button type="button" id="product-cancel" class="link-btn" hidden>
+              Cancel edit
+            </button>
+          </div>
+          <p id="product-form-msg" class="msg" role="status" hidden></p>
+        </form>
+      </div>
 
       <p id="products-msg" class="msg info" role="status">Loading products…</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="products-table">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Price</th>
-              <th>Stock</th>
-              <th>Actions</th>
+              <th scope="col">Name</th>
+              <th scope="col">Price</th>
+              <th scope="col">Stock</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody id="products-body"></tbody>
@@ -65,20 +75,20 @@
     </section>
 
     <!-- ------------------------------------------------------ Orders -->
-    <section class="admin-section">
-      <h2>Orders</h2>
+    <section class="admin-section" aria-labelledby="orders-heading">
+      <h2 id="orders-heading">Orders</h2>
 
       <p id="orders-msg" class="msg info" role="status">Loading orders…</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="orders-table">
           <thead>
             <tr>
-              <th>Order</th>
-              <th>User</th>
-              <th>Date</th>
-              <th>Total</th>
-              <th>Status</th>
+              <th scope="col">Order</th>
+              <th scope="col">User</th>
+              <th scope="col">Date</th>
+              <th scope="col">Total</th>
+              <th scope="col">Status</th>
             </tr>
           </thead>
           <tbody id="orders-body"></tbody>
@@ -86,6 +96,10 @@
       </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <p>E-Commerce Store · 2026</p>
+  </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
