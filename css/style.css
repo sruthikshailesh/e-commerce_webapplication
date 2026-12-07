@@ -114,4 +114,18 @@ nav,
 
 .card button[type=submit]:disabled { opacity: 0.6; cursor: progress; }
 
+/* Phase 5: the checkout button on the cart page. */
+#checkout-button {
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#checkout-button:disabled { opacity: 0.6; cursor: progress; }
+
 .msg[hidden] { display: none; }

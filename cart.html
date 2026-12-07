@@ -11,15 +11,21 @@
 
   <main class="container">
     <h1>Your cart</h1>
-    <p class="muted">Built in Phase 6.</p>
+    <p class="muted">The cart list is built in Phase 6.</p>
+
+    <!-- Phase 5: checkout. The button calls place_order() in the database. -->
+    <button type="button" id="checkout-button">Checkout</button>
+    <p id="checkout-msg" class="msg" hidden></p>
   </main>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
     import { buildNav, requireLogin } from "./js/auth.js";
+    import { initCartPage } from "./js/cart.js";
     buildNav();
     requireLogin();
+    initCartPage();
   </script>
 </body>
 </html>

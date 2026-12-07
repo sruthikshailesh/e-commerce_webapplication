@@ -389,3 +389,141 @@ create policy "Users update own name"
 -- must satisfy all three: privilege checked, then row policy, then column
 -- list, and failing any one of them ends in an error and no change.
 -- ---------------------------------------------------------------------------
+
+-- ===========================================================================
+-- PHASE 5: CHECKOUT FUNCTION
+-- ===========================================================================
+--
+-- Checking out is more than one insert: an order, its lines, the stock counts
+-- and the empty cart all have to change together. If any part fails, nothing
+-- should change. That is why checkout lives in ONE database function instead
+-- of several browser requests — the whole function runs as a single
+-- transaction, so either every step happens or none of it does.
+--
+-- Safe to re-run: "create or replace function" swaps in the new version.
+
+-- ---------------------------------------------------------------------------
+-- place_order()
+--
+-- WHY security definer: in Phase 4 the authenticated role was given no INSERT
+-- permission and no policy on orders or order_items, and no way to change
+-- products.stock. So the browser cannot write those tables itself. This
+-- function runs with the permissions of the user who created it (the table
+-- owner), which bypasses those restrictions — and then the function body
+-- itself does the work the browser was not allowed to do.
+--
+-- WHY it is safe:
+--   * It never accepts a user id as an argument. It calls auth.uid() itself,
+--     so a caller can only ever check out their own cart — there is no
+--     parameter to tamper with.
+--   * It sets search_path = public, so every table name it mentions resolves
+--     to this schema and a caller cannot point it at a lookalike table in
+--     another schema.
+--   * It returns only the new order id and raises plain-text errors, so it
+--     hands back nothing a normal user could not already read.
+--
+-- The "for update of products, cart_items" locks the cart rows AND the product
+-- rows they refer to until the transaction ends. Without that, two checkouts
+-- happening at the same moment could both read stock = 1, both pass the
+-- check, and both sell the last item.
+-- ---------------------------------------------------------------------------
+create or replace function place_order()
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();       -- who is calling (null when not logged in)
+  v_order_id bigint;
+  v_count int;
+  v_item record;
+begin
+  -- 1. Must be logged in. auth.uid() is trustworthy; a user cannot fake it.
+  if v_user is null then
+    raise exception 'Not logged in';
+  end if;
+
+  -- 2. Lock the caller's cart rows and the products they point at. The lock
+  --    lasts until this transaction commits or rolls back.
+  --    (No table aliases here on purpose: "for update of" names the tables
+  --    as they appear in the from clause, so they must match.)
+  perform 1
+  from public.cart_items
+  join public.products on products.id = cart_items.product_id
+  where cart_items.user_id = v_user
+  for update of products, cart_items;
+
+  -- 3. Nothing to buy?
+  select count(*) into v_count
+  from public.cart_items
+  where user_id = v_user;
+
+  if v_count = 0 then
+    raise exception 'Cart is empty';
+  end if;
+
+  -- 4. Check every line before writing anything, so a shortage stops the
+  --    whole checkout instead of leaving half an order behind.
+  for v_item in
+    select ci.product_id,
+           ci.quantity,
+           p.name as product_name,
+           p.stock
+    from public.cart_items ci
+    join public.products p on p.id = ci.product_id
+    where ci.user_id = v_user
+  loop
+    if v_item.stock < v_item.quantity then
+      raise exception 'Not enough stock for %: only % left',
+        v_item.product_name, v_item.stock;
+    end if;
+  end loop;
+
+  -- 5. Create the order itself. Total starts at 0 and is filled in at step 7.
+  insert into public.orders (user_id, status, total)
+  values (v_user, 'pending', 0)
+  returning id into v_order_id;
+
+  -- 6. Copy each cart line into order_items, remembering the price it had
+  --    right now, and take that many off the shelf.
+  for v_item in
+    select ci.product_id, ci.quantity, p.price
+    from public.cart_items ci
+    join public.products p on p.id = ci.product_id
+    where ci.user_id = v_user
+  loop
+    insert into public.order_items (order_id, product_id, quantity, price_at_purchase)
+    values (v_order_id, v_item.product_id, v_item.quantity, v_item.price);
+
+    update public.products
+    set stock = stock - v_item.quantity
+    where id = v_item.product_id;
+  end loop;
+
+  -- 7. Total = sum of the lines we just wrote.
+  update public.orders o
+  set total = (
+    select coalesce(sum(oi.price_at_purchase * oi.quantity), 0)
+    from public.order_items oi
+    where oi.order_id = o.id
+  )
+  where o.id = v_order_id;
+
+  -- 8. The cart has been turned into an order, so empty it.
+  delete from public.cart_items
+  where user_id = v_user;
+
+  return v_order_id;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Who may call place_order()
+--
+-- Functions are executable by PUBLIC by default, so the revoke takes that back
+-- and the grant then allows only logged-in users. There is deliberately NO
+-- grant to anon: a guest has no cart, and must log in before checking out.
+-- ---------------------------------------------------------------------------
+revoke execute on function place_order() from public;
+grant execute on function place_order() to authenticated;
