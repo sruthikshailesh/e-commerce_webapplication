@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cart — Shop</title>
+  <title>Cart · E-Commerce Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -14,17 +17,32 @@
 
     <p id="cart-msg" class="msg info" role="status">Loading your cart…</p>
 
-    <div id="cart-list" class="cart-list"></div>
+    <div class="cart-layout">
+      <div class="cart-main">
+        <div id="cart-list" class="cart-list"></div>
+      </div>
 
-    <div id="cart-summary" class="cart-summary" hidden>
-      <span>Total</span>
-      <strong id="cart-total">$0.00</strong>
+      <aside class="cart-side">
+        <div id="cart-summary" class="cart-summary" hidden>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="cart-total">$0.00</strong>
+          </div>
+          <p class="summary-note">
+            Stock and prices are checked again when you place the order.
+          </p>
+        </div>
+
+        <!-- Phase 5: checkout. The button calls place_order() in the database. -->
+        <button type="button" id="checkout-button">Checkout</button>
+        <p id="checkout-msg" class="msg" role="status" hidden></p>
+      </aside>
     </div>
-
-    <!-- Phase 5: checkout. The button calls place_order() in the database. -->
-    <button type="button" id="checkout-button">Checkout</button>
-    <p id="checkout-msg" class="msg" role="status" hidden></p>
   </main>
+
+  <footer class="site-footer">
+    <p>E-Commerce Store · 2026</p>
+  </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

@@ -1,7 +1,7 @@
 // Phase 6: the cart page. The Phase 5 checkout handler is kept as it was.
 import { supabase } from "./supabase.js";
 import { getCurrentUser } from "./auth.js";
-import { formatMoney, showMessage } from "./ui.js";
+import { formatMoney, productImage, showLoading, showMessage } from "./ui.js";
 
 // Called once by cart.html, after requireLogin().
 export async function initCartPage() {
@@ -61,7 +61,7 @@ async function loadCart() {
   const checkoutButton = document.getElementById("checkout-button");
   if (!list || !message) return;
 
-  showMessage(message, "Loading your cart…", "info");
+  showLoading(message, "Loading your cart…");
 
   const user = await getCurrentUser();
   if (!user) return; // requireLogin() on the page is already redirecting
@@ -70,7 +70,7 @@ async function loadCart() {
   // RLS means this only ever returns this user's own rows.
   const { data, error } = await supabase
     .from("cart_items")
-    .select("id, quantity, product_id, products(name, price, stock)")
+    .select("id, quantity, product_id, products(name, price, stock, image_url)")
     .eq("user_id", user.id);
 
   if (error) {
@@ -84,6 +84,7 @@ async function loadCart() {
 
   if (!data || data.length === 0) {
     showMessage(message, "Your cart is empty.", "info");
+    message.classList.add("empty-state");
     if (summary) summary.hidden = true;
     if (checkoutButton) checkoutButton.hidden = true;
     return;
@@ -105,6 +106,13 @@ async function loadCart() {
 
     const row = document.createElement("div");
     row.className = "cart-row";
+
+    // 64px thumbnail. productImage() swaps in "No image" if the URL is empty
+    // or broken, and never inserts the URL as markup.
+    const thumb = document.createElement("div");
+    thumb.className = "cart-thumb";
+    thumb.appendChild(productImage(product ? product.image_url : null, name));
+    row.appendChild(thumb);
 
     const nameEl = document.createElement("div");
     nameEl.className = "cart-name";
