@@ -7,10 +7,50 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <div id="nav"></div>
+
   <main class="container">
-    <h1>Login / Sign up</h1>
-    <p class="muted">Built in Phase 3.</p>
+    <h1>Login</h1>
+
+    <form id="login-form" class="card">
+      <label>
+        Email
+        <input type="email" name="email" autocomplete="email" required />
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+      <button type="submit">Log in</button>
+      <p id="login-msg" class="msg" role="status" hidden></p>
+    </form>
+
+    <h2>Create an account</h2>
+
+    <form id="signup-form" class="card">
+      <label>
+        Full name
+        <input type="text" name="fullname" autocomplete="name" required />
+      </label>
+      <label>
+        Email
+        <input type="email" name="email" autocomplete="email" required />
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="new-password" minlength="6" required />
+      </label>
+      <button type="submit">Sign up</button>
+      <p id="signup-msg" class="msg" role="status" hidden></p>
+    </form>
   </main>
+
+  <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+    import { buildNav, initLoginPage } from "./js/auth.js";
+    buildNav();
+    initLoginPage();
+  </script>
 </body>
 </html>

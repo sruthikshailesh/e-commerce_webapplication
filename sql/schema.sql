@@ -102,3 +102,58 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row
   execute function handle_new_user();
+
+-- ===========================================================================
+-- PHASE 3: roles
+-- ===========================================================================
+
+-- ---------------------------------------------------------------------------
+-- is_admin()
+-- Returns true when the logged-in user (auth.uid()) has role 'admin' in
+-- profiles. security definer means it reads profiles with the permission of
+-- the function's owner, which is what lets RLS policies (Phase 4) call it
+-- without re-entering profiles' own policies.
+-- ---------------------------------------------------------------------------
+create function is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role = 'admin'
+  );
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Stop users from changing their own role
+--
+-- Supabase gives the 'authenticated' role UPDATE on the whole profiles table by
+-- default, which would let any user set their own role to 'admin'. The revoke
+-- below takes that table-wide UPDATE away. The grant after it hands back
+-- permission on ONE column, full_name.
+--
+-- The order matters: a column grant cannot narrow a table grant, so without the
+-- revoke first the grant would change nothing. This combination works only
+-- because the grant names just full_name — an UPDATE that touches role is then
+-- rejected with "permission denied for table profiles", while updating
+-- full_name still succeeds.
+-- ---------------------------------------------------------------------------
+revoke update on public.profiles from authenticated;
+grant update (full_name) on public.profiles to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- MANUAL STEP — promoting an account to admin (NOT run by this file)
+--
+-- Replace YOUR_EMAIL_HERE with your own email, then run this once by hand in
+-- the Supabase SQL Editor. It is commented out on purpose: the app can never
+-- do this, because authenticated users may only update full_name.
+--
+-- update public.profiles
+--   set role = 'admin'
+--   where id = (select id from auth.users where email = 'YOUR_EMAIL_HERE');
+-- ---------------------------------------------------------------------------

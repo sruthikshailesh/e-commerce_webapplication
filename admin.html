@@ -7,10 +7,19 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <div id="nav"></div>
+
   <main class="container">
     <h1>Admin</h1>
     <p class="muted">Built in Phase 6.</p>
   </main>
+
+  <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+    import { buildNav, requireAdmin } from "./js/auth.js";
+    buildNav();
+    requireAdmin();
+  </script>
 </body>
 </html>

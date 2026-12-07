@@ -7,9 +7,11 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <div id="nav"></div>
+
   <main class="container">
     <h1>Product catalog</h1>
-    <p class="muted">Phase 1 connection test.</p>
+    <p class="muted">Phase 1 connection test — the real catalog arrives in Phase 6.</p>
     <div id="output"></div>
   </main>
 
@@ -17,6 +19,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
     import { supabase } from "./js/supabase.js";
+    import { buildNav } from "./js/auth.js";
+
+    buildNav();
 
     const output = document.getElementById("output");
 
