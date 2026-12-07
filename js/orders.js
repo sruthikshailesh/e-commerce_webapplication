@@ -1,13 +1,13 @@
 // Phase 6: "My orders" on orders.html.
 import { supabase } from "./supabase.js";
-import { formatMoney, showMessage } from "./ui.js";
+import { formatMoney, showLoading, showMessage } from "./ui.js";
 
 export async function initOrdersPage() {
   const list = document.getElementById("orders-list");
   const message = document.getElementById("orders-msg");
   if (!list || !message) return;
 
-  showMessage(message, "Loading your orders…", "info");
+  showLoading(message, "Loading your orders…");
 
   // RLS note: there is no "where user_id = ..." filter here on purpose.
   // The Phase 4 policy "Users read own orders" already limits this query to
@@ -28,6 +28,7 @@ export async function initOrdersPage() {
 
   if (!data || data.length === 0) {
     showMessage(message, "No orders yet.", "info");
+    message.classList.add("empty-state");
     return;
   }
 
@@ -76,13 +77,18 @@ export async function initOrdersPage() {
     for (const line of lines) {
       const li = document.createElement("li");
       const name = line.products ? line.products.name : "Unavailable product";
-      li.textContent =
-        line.quantity +
-        " × " +
-        name +
-        " — " +
-        formatMoney(line.price_at_purchase) +
-        " each";
+
+      // Two columns: "2 × Name" on the left, the unit price on the right.
+      const nameText = document.createElement("span");
+      nameText.className = "item-name";
+      nameText.textContent = line.quantity + " × " + name;
+
+      const amount = document.createElement("span");
+      amount.className = "item-amount";
+      amount.textContent = formatMoney(line.price_at_purchase) + " each";
+
+      li.appendChild(nameText);
+      li.appendChild(amount);
       items.appendChild(li);
     }
 

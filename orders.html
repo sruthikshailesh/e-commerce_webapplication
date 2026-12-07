@@ -3,18 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My orders — Shop</title>
+  <title>My orders · E-Commerce Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="nav"></div>
 
   <main class="container">
-    <h1>My orders</h1>
+    <header class="page-hero">
+      <h1>My orders</h1>
+      <p>Everything you have ordered, newest first.</p>
+    </header>
 
     <p id="orders-msg" class="msg info" role="status">Loading your orders…</p>
     <div id="orders-list" class="orders-list"></div>
   </main>
+
+  <footer class="site-footer">
+    <p>E-Commerce Store · 2026</p>
+  </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
