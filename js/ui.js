@@ -1,0 +1,52 @@
+// Phase 6: small helpers shared by the page scripts.
+
+// Formats a number as US dollars, e.g. 12.5 -> "$12.50".
+export function formatMoney(value) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(Number(value) || 0);
+}
+
+// Shows a message in an element like <p class="msg" hidden></p>.
+// We only ever set textContent, so database text is never treated as HTML.
+export function showMessage(element, text, kind) {
+  if (!element) return;
+  element.textContent = text;
+  element.className = "msg " + kind;
+  element.hidden = false;
+}
+
+export function hideMessage(element) {
+  if (!element) return;
+  element.hidden = true;
+  element.textContent = "";
+}
+
+// A grey box shown when a product has no image, or the image URL is broken.
+function imagePlaceholder() {
+  const div = document.createElement("div");
+  div.className = "product-image placeholder";
+  div.textContent = "No image";
+  return div;
+}
+
+// Builds the product picture. If there is no URL, or the file fails to load,
+// we show the placeholder instead of a broken image icon.
+export function productImage(url, altText) {
+  if (!url) return imagePlaceholder();
+
+  const img = document.createElement("img");
+  img.className = "product-image";
+  img.alt = altText || "Product image";
+  img.loading = "lazy";
+  img.src = url; // set as a property, never inside an HTML string
+  img.addEventListener(
+    "error",
+    () => {
+      img.replaceWith(imagePlaceholder());
+    },
+    { once: true }
+  );
+  return img;
+}

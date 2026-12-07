@@ -10,15 +10,40 @@
   <div id="nav"></div>
 
   <main class="container">
-    <h1>Product detail</h1>
-    <p class="muted">Built in Phase 6.</p>
+    <p><a class="back-link" href="index.html">← Back to catalog</a></p>
+
+    <p id="product-msg" class="msg info" role="status">Loading product…</p>
+
+    <article id="product-detail" class="product-detail" hidden>
+      <div id="product-image" class="product-image-box"></div>
+
+      <div class="product-info">
+        <h1 id="product-name"></h1>
+        <p id="product-description" class="description"></p>
+        <p id="product-price" class="price"></p>
+        <p id="product-stock" class="stock"></p>
+
+        <div class="add-row">
+          <label class="qty-label">
+            Quantity
+            <input type="number" id="qty" min="1" step="1" value="1" />
+          </label>
+          <button type="button" id="add-to-cart">Add to cart</button>
+        </div>
+
+        <p id="add-msg" class="msg" role="status" hidden></p>
+      </div>
+    </article>
   </main>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
     import { buildNav } from "./js/auth.js";
+    import { initProductPage } from "./js/product.js";
+
     buildNav();
+    initProductPage();
   </script>
 </body>
 </html>

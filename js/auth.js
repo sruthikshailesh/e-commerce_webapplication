@@ -129,6 +129,16 @@ export async function buildNav() {
 // Login page forms (used only by login.html)
 // ---------------------------------------------------------------------------
 
+// Reads the ?next= page that sent the visitor to the login page, so they can
+// be returned there after logging in. Only a page inside this app is allowed
+// (no "https://…", no "//elsewhere.com"), which stops the link from being used
+// to bounce someone to another site.
+function safeNextPage() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next) return null;
+  return /^[a-z]+\.html(\?[^#]*)?$/i.test(next) ? next : null;
+}
+
 // Turns Supabase's error text into something a person can act on.
 function friendlyError(message) {
   const text = (message || "").toLowerCase();
@@ -183,7 +193,8 @@ export function initLoginPage() {
     }
 
     showMessage(loginMsg, "Logged in. Redirecting…", "success");
-    window.location.replace("index.html");
+    // Go back to the page that asked for the login (e.g. a product), or home.
+    window.location.replace(safeNextPage() || "index.html");
   });
 
   // --- Sign up -----------------------------------------------------------
