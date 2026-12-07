@@ -1,9 +1,12 @@
-/* Phase 1 stub — full styling comes in Phase 6. */
+/* Shop styles: base layout, nav, forms, catalog, cart, orders, admin. */
 :root {
   --text: #1f2933;
   --muted: #616e7c;
   --border: #d9e2ec;
   --accent: #2f80ed;
+  --surface: #ffffff;
+  --danger: #b42318;
+  --ok: #1a7f37;
 }
 
 * { box-sizing: border-box; }
@@ -129,3 +132,333 @@ nav,
 #checkout-button:disabled { opacity: 0.6; cursor: progress; }
 
 .msg[hidden] { display: none; }
+
+/* ===========================================================================
+   Phase 6: catalog
+   =========================================================================== */
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; }
+
+.product-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* One column on phones, three or four on wider screens. */
+@media (min-width: 620px) {
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.product-card:hover { border-color: #b6c8dd; }
+
+.product-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #eef2f6;
+  display: block;
+}
+
+/* The placeholder is a div, so centre its text. */
+.product-image.placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.product-name {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.product-card .price { margin: 0; font-weight: 700; }
+
+.stock { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.stock.out, .out { color: var(--danger); font-weight: 600; }
+
+/* Link styled as a button (the catalog "View" link). */
+.btn {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 6px;
+}
+
+.btn:hover { background: #1c6ed6; }
+
+/* ===========================================================================
+   Phase 6: product detail
+   =========================================================================== */
+.back-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.product-detail {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: 8px;
+}
+
+@media (min-width: 700px) {
+  .product-detail { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+.product-image-box .product-image { aspect-ratio: 4 / 3; object-fit: cover; }
+
+.product-info { display: grid; gap: 10px; align-content: start; }
+.product-info h1 { margin: 0; }
+.description { margin: 0; white-space: pre-line; }
+.product-info .price { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.product-info .stock { margin: 0; }
+
+.add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.qty-label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.qty-label input, .qty-input {
+  width: 90px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+#add-to-cart {
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#add-to-cart:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ===========================================================================
+   Phase 6: cart
+   =========================================================================== */
+.cart-list { display: grid; gap: 10px; margin: 16px 0; }
+
+.cart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+@media (min-width: 640px) {
+  .cart-row {
+    grid-template-columns: minmax(0, 1fr) 110px 130px 90px 90px;
+  }
+}
+
+.cart-name { font-weight: 600; }
+.cart-price { font-size: 0.9rem; color: var(--muted); }
+.cart-line-total { font-weight: 600; }
+
+.cart-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-count { min-width: 22px; text-align: center; }
+
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.qty-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.qty-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.remove-btn {
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--danger);
+  background: #fff;
+  border: 1px solid #f3c3c3;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.remove-btn:hover { background: #fff5f5; }
+
+.cart-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 420px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+#checkout-button { margin-top: 4px; }
+
+/* ===========================================================================
+   Phase 6: my orders
+   =========================================================================== */
+.orders-list { display: grid; gap: 14px; margin-top: 16px; }
+
+.order-card {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.order-number { margin: 0; font-size: 1.05rem; }
+.order-meta { margin: 6px 0 10px; font-size: 0.9rem; }
+.order-items { margin: 0; padding-left: 18px; font-size: 0.95rem; }
+.order-items li { margin: 2px 0; }
+
+/* Status badges — one colour per status. */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  border-radius: 999px;
+}
+
+.badge-pending   { background: #fff4e5; color: #b25e09; }
+.badge-paid      { background: #e3f9e5; color: #1a7f37; }
+.badge-shipped   { background: #eaf2ff; color: #1f4f9c; }
+.badge-delivered { background: #e6f7f1; color: #0f766e; }
+.badge-cancelled { background: #ffe9e9; color: #b42318; }
+
+/* ===========================================================================
+   Phase 6: admin
+   =========================================================================== */
+.admin-section { margin-bottom: 36px; }
+
+.admin-form { max-width: 520px; margin-bottom: 16px; }
+
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.link-btn {
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--accent);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.link-btn:hover { border-color: var(--accent); }
+
+/* Tables scroll sideways instead of squashing on small screens. */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  background: #f1f5f9;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+
+.row-actions { display: flex; gap: 6px; }
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.status-select {
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.status-select:disabled { opacity: 0.6; cursor: progress; }

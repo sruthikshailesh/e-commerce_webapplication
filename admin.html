@@ -11,15 +11,90 @@
 
   <main class="container">
     <h1>Admin</h1>
-    <p class="muted">Built in Phase 6.</p>
+
+    <!-- ---------------------------------------------------- Products -->
+    <section class="admin-section">
+      <h2>Products</h2>
+
+      <form id="product-form" class="card admin-form">
+        <label>
+          Name
+          <input type="text" name="name" required />
+        </label>
+        <label>
+          Description
+          <input type="text" name="description" />
+        </label>
+        <label>
+          Price
+          <input type="number" name="price" min="0" step="0.01" required />
+        </label>
+        <label>
+          Stock
+          <input type="number" name="stock" min="0" step="1" required />
+        </label>
+        <label>
+          Image URL
+          <input type="url" name="image_url" placeholder="https://…" />
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" id="product-submit">Add product</button>
+          <button type="button" id="product-cancel" class="link-btn" hidden>
+            Cancel edit
+          </button>
+        </div>
+        <p id="product-form-msg" class="msg" role="status" hidden></p>
+      </form>
+
+      <p id="products-msg" class="msg info" role="status">Loading products…</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------ Orders -->
+    <section class="admin-section">
+      <h2>Orders</h2>
+
+      <p id="orders-msg" class="msg info" role="status">Loading orders…</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>User</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
     import { buildNav, requireAdmin } from "./js/auth.js";
+    import { initAdminPage } from "./js/admin.js";
     buildNav();
     requireAdmin();
+    initAdminPage();
   </script>
 </body>
 </html>
