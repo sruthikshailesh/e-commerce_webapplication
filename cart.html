@@ -11,11 +11,19 @@
 
   <main class="container">
     <h1>Your cart</h1>
-    <p class="muted">The cart list is built in Phase 6.</p>
+
+    <p id="cart-msg" class="msg info" role="status">Loading your cart…</p>
+
+    <div id="cart-list" class="cart-list"></div>
+
+    <div id="cart-summary" class="cart-summary" hidden>
+      <span>Total</span>
+      <strong id="cart-total">$0.00</strong>
+    </div>
 
     <!-- Phase 5: checkout. The button calls place_order() in the database. -->
     <button type="button" id="checkout-button">Checkout</button>
-    <p id="checkout-msg" class="msg" hidden></p>
+    <p id="checkout-msg" class="msg" role="status" hidden></p>
   </main>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->

@@ -1,10 +1,18 @@
-// Phase 5: checkout. (Phase 6 fills in the cart list itself.)
+// Phase 6: the cart page. The Phase 5 checkout handler is kept as it was.
 import { supabase } from "./supabase.js";
+import { getCurrentUser } from "./auth.js";
+import { formatMoney, showMessage } from "./ui.js";
 
-// Wires up the Checkout button on cart.html.
-// The page already calls requireLogin(), so we know a user is signed in
-// (or is about to be redirected to the login page) — no check needed here.
-export function initCartPage() {
+// Called once by cart.html, after requireLogin().
+export async function initCartPage() {
+  initCheckout(); // Phase 5 — unchanged
+  await loadCart(); // Phase 6 — the list, totals and row buttons
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5: checkout (unchanged)
+// ---------------------------------------------------------------------------
+function initCheckout() {
   const button = document.getElementById("checkout-button");
   const message = document.getElementById("checkout-msg");
   if (!button || !message) return;
@@ -21,8 +29,8 @@ export function initCartPage() {
     button.disabled = true;
     show("Placing your order…", "info");
 
-    // The database does all the work (applying-orders-for-you style):
-    // it checks the cart, the stock, writes the order, and empties the cart.
+    // The database does all the work: it checks the cart, the stock, writes
+    // the order, and empties the cart.
     const { data, error } = await supabase.rpc("place_order");
 
     if (error) {
@@ -40,4 +48,159 @@ export function initCartPage() {
       window.location.replace("orders.html");
     }, 1500);
   });
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6: the cart list
+// ---------------------------------------------------------------------------
+async function loadCart() {
+  const list = document.getElementById("cart-list");
+  const message = document.getElementById("cart-msg");
+  const summary = document.getElementById("cart-summary");
+  const totalEl = document.getElementById("cart-total");
+  const checkoutButton = document.getElementById("checkout-button");
+  if (!list || !message) return;
+
+  showMessage(message, "Loading your cart…", "info");
+
+  const user = await getCurrentUser();
+  if (!user) return; // requireLogin() on the page is already redirecting
+
+  // products(...) pulls the product name, price and stock for each row.
+  // RLS means this only ever returns this user's own rows.
+  const { data, error } = await supabase
+    .from("cart_items")
+    .select("id, quantity, product_id, products(name, price, stock)")
+    .eq("user_id", user.id);
+
+  if (error) {
+    showMessage(message, error.message, "error");
+    if (summary) summary.hidden = true;
+    if (checkoutButton) checkoutButton.hidden = true;
+    return;
+  }
+
+  list.textContent = "";
+
+  if (!data || data.length === 0) {
+    showMessage(message, "Your cart is empty.", "info");
+    if (summary) summary.hidden = true;
+    if (checkoutButton) checkoutButton.hidden = true;
+    return;
+  }
+
+  message.hidden = true;
+  if (checkoutButton) checkoutButton.hidden = false;
+
+  let grandTotal = 0;
+
+  for (const item of data) {
+    const product = item.products;
+    // A product could be missing if it was deleted; guard against that.
+    const name = product ? product.name : "Unavailable product";
+    const price = product ? Number(product.price) : 0;
+    const stock = product ? product.stock : 0;
+    const lineTotal = price * item.quantity;
+    grandTotal += lineTotal;
+
+    const row = document.createElement("div");
+    row.className = "cart-row";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "cart-name";
+    nameEl.textContent = name;
+    row.appendChild(nameEl);
+
+    const priceEl = document.createElement("div");
+    priceEl.className = "cart-price";
+    priceEl.textContent = formatMoney(price) + " each";
+    row.appendChild(priceEl);
+
+    // Quantity: [−] 2 [+]
+    const qtyBox = document.createElement("div");
+    qtyBox.className = "cart-qty";
+
+    const minus = document.createElement("button");
+    minus.type = "button";
+    minus.className = "qty-btn";
+    minus.textContent = "−";
+    minus.setAttribute("aria-label", "Decrease quantity");
+
+    const count = document.createElement("span");
+    count.className = "cart-count";
+    count.textContent = String(item.quantity);
+
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "qty-btn";
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", "Increase quantity");
+
+    // "+" stops at the available stock.
+    if (item.quantity >= stock) plus.disabled = true;
+
+    minus.addEventListener("click", () => {
+      // At 1, we do not delete the row — Remove does that.
+      if (item.quantity <= 1) {
+        showMessage(message, "Quantity is 1. Use Remove to delete this item.", "info");
+        return;
+      }
+      changeQuantity(item.id, item.quantity - 1, message);
+    });
+
+    plus.addEventListener("click", () => {
+      changeQuantity(item.id, item.quantity + 1, message);
+    });
+
+    qtyBox.appendChild(minus);
+    qtyBox.appendChild(count);
+    qtyBox.appendChild(plus);
+    row.appendChild(qtyBox);
+
+    const totalLine = document.createElement("div");
+    totalLine.className = "cart-line-total";
+    totalLine.textContent = formatMoney(lineTotal);
+    row.appendChild(totalLine);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-btn";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => removeItem(item.id, message));
+    row.appendChild(remove);
+
+    list.appendChild(row);
+  }
+
+  if (summary && totalEl) {
+    totalEl.textContent = formatMoney(grandTotal);
+    summary.hidden = false;
+  }
+}
+
+// Saves a new quantity, then reloads the list and totals.
+async function changeQuantity(itemId, quantity, message) {
+  const { error } = await supabase
+    .from("cart_items")
+    .update({ quantity })
+    .eq("id", itemId);
+
+  if (error) {
+    showMessage(message, error.message, "error");
+    return;
+  }
+
+  await loadCart();
+}
+
+// Deletes one cart row, then reloads the list and totals.
+async function removeItem(itemId, message) {
+  const { error } = await supabase.from("cart_items").delete().eq("id", itemId);
+
+  if (error) {
+    showMessage(message, error.message, "error");
+    return;
+  }
+
+  await loadCart();
 }
