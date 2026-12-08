@@ -314,7 +314,7 @@ function friendlyError(message) {
   const text = (message || "").toLowerCase();
 
   if (text.includes("invalid login credentials")) {
-    return "Wrong email or password.";
+    return "Email or password is incorrect.";
   }
   if (text.includes("already registered") || text.includes("already been registered")) {
     return "That email is already registered. Try logging in instead.";
@@ -328,10 +328,93 @@ function friendlyError(message) {
   return message || "Something went wrong. Please try again.";
 }
 
-function showMessage(element, text, kind) {
+// ---------------------------------------------------------------------------
+// Login page: tabs, inline validation, password toggle, and the two forms
+// ---------------------------------------------------------------------------
+
+// A deliberately simple address check: one @, a dot, no spaces. The browser's
+// type="email" gives the same answer, but we run it ourselves because the forms
+// are novalidate (we want our own messages, not the browser bubbles).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 8;
+
+// The red banner above a form. Its icon is drawn by CSS (::before).
+function showBanner(element, text, kind) {
+  if (!element) return;
   element.textContent = text;
-  element.className = "msg " + kind;
-  element.hidden = false; // the <p> starts hidden in the HTML
+  element.className = "auth-banner " + (kind || "error");
+  element.hidden = false;
+}
+
+function hideBanner(element) {
+  if (!element) return;
+  element.hidden = true;
+  element.textContent = "";
+}
+
+// Paints one field's error, or clears it. Returns false when it is invalid.
+function setFieldError(input, message) {
+  if (!input) return true;
+  const error = document.getElementById(input.id + "-error");
+
+  if (!message) {
+    input.removeAttribute("aria-invalid");
+    if (error) {
+      error.textContent = "";
+      error.hidden = true;
+    }
+    return true;
+  }
+
+  input.setAttribute("aria-invalid", "true");
+  if (error) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+  return false;
+}
+
+// The rules for a single field. Called on blur and on submit only, so nothing
+// turns red while somebody is still typing.
+function validateField(input) {
+  if (!input) return true;
+  const value = input.value.trim();
+
+  if (input.name === "fullname") {
+    return setFieldError(input, value ? "" : "Enter your full name.");
+  }
+
+  if (input.name === "email") {
+    if (!value) return setFieldError(input, "Enter your email address.");
+    if (!EMAIL_PATTERN.test(value)) {
+      return setFieldError(input, "Enter a valid email address.");
+    }
+    return setFieldError(input, "");
+  }
+
+  if (input.name === "confirm") {
+    const password = input.form ? input.form.elements.password.value : "";
+    if (!value) return setFieldError(input, "Re-enter your password.");
+    if (value !== password) return setFieldError(input, "Passwords do not match.");
+    return setFieldError(input, "");
+  }
+
+  // Password.
+  if (!value) return setFieldError(input, "Enter your password.");
+  // The length rule only applies to new accounts: an existing password may
+  // predate the current policy.
+  if (input.form && input.form.id === "signup-form" && value.length < MIN_PASSWORD) {
+    return setFieldError(input, "Use at least " + MIN_PASSWORD + " characters.");
+  }
+  return setFieldError(input, "");
+}
+
+function validateForm(fields) {
+  let valid = true;
+  for (const input of fields) {
+    if (!validateField(input)) valid = false;
+  }
+  return valid;
 }
 
 // Wires up the Login and Sign up forms on login.html.
@@ -342,68 +425,168 @@ export function initLoginPage() {
 
   const loginMsg = document.getElementById("login-msg");
   const signupMsg = document.getElementById("signup-msg");
+  const signinPanel = document.getElementById("panel-signin");
+  const signupPanel = document.getElementById("panel-signup");
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+  // --- Tabs: click, plus arrow / Home / End keys --------------------------
+  function selectTab(index) {
+    tabs.forEach((tab, i) => {
+      const selected = i === index;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    if (signinPanel) signinPanel.hidden = index !== 0;
+    if (signupPanel) signupPanel.hidden = index !== 1;
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectTab(index));
+    tab.addEventListener("keydown", (event) => {
+      let next = null;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      selectTab(next);
+      tabs[next].focus();
+    });
+  });
+
+  // --- Show / hide password ----------------------------------------------
+  for (const button of document.querySelectorAll(".pw-toggle")) {
+    button.addEventListener("click", () => {
+      const target = document.getElementById(button.dataset.target);
+      if (!target) return;
+
+      const show = target.type === "password";
+      target.type = show ? "text" : "password";
+      button.setAttribute("aria-pressed", String(show));
+      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      button.classList.toggle("is-on", show);
+
+      // Two icons in the markup; only one is visible at a time.
+      const eye = button.querySelector(".icon-eye");
+      const eyeOff = button.querySelector(".icon-eye-off");
+      if (eye) eye.hidden = show;
+      if (eyeOff) eyeOff.hidden = !show;
+    });
+  }
+
+  // --- Validation timing: on blur, and on submit --------------------------
+  for (const form of [loginForm, signupForm]) {
+    const banner = form === loginForm ? loginMsg : signupMsg;
+
+    form.addEventListener(
+      "blur",
+      (event) => {
+        const input = event.target;
+        if (input && input.tagName === "INPUT") validateField(input);
+      },
+      true
+    );
+
+    // Typing only ever clears a banner; it never starts new validation.
+    form.addEventListener("input", () => hideBanner(banner));
+  }
+
+  function setBusy(button, busy) {
+    if (!button) return;
+    button.disabled = busy;
+    button.classList.toggle("is-loading", busy);
+    if (busy) button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+  }
 
   // --- Login -------------------------------------------------------------
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const button = loginForm.querySelector("button[type=submit]");
-    button.disabled = true;
-    showMessage(loginMsg, "Logging in…", "info");
+    hideBanner(loginMsg);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: loginForm.email.value.trim(),
-      password: loginForm.password.value,
-    });
-
-    button.disabled = false;
-
-    if (error) {
-      showMessage(loginMsg, friendlyError(error.message), "error");
+    const emailInput = loginForm.elements.email;
+    const passwordInput = loginForm.elements.password;
+    if (!validateForm([emailInput, passwordInput])) {
+      (emailInput.getAttribute("aria-invalid") ? emailInput : passwordInput).focus();
       return;
     }
 
-    showMessage(loginMsg, "Logged in. Redirecting…", "success");
-    // Go back to the page that asked for the login (e.g. a product), or home.
-    window.location.replace(safeNextPage() || "index.html");
+    const button = loginForm.querySelector("button[type=submit]");
+    setBusy(button, true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value,
+    });
+
+    setBusy(button, false);
+
+    if (error) {
+      showBanner(loginMsg, friendlyError(error.message));
+      return;
+    }
+
+    showBanner(loginMsg, "Signed in. Redirecting…", "success");
+
+    // Role comes from public.profiles.role (filled by the handle_new_user
+    // trigger, defaulting to "user"). Admins land on the admin page; everyone
+    // else goes back to the page that asked for a login, or to the catalog.
+    const profile = await getCurrentProfile();
+    const isAdmin = Boolean(profile && profile.role === "admin");
+    const next = safeNextPage();
+    window.location.replace(isAdmin ? "admin.html" : next || "index.html");
   });
 
   // --- Sign up -----------------------------------------------------------
   signupForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const button = signupForm.querySelector("button[type=submit]");
-    button.disabled = true;
-    showMessage(signupMsg, "Creating account…", "info");
+    hideBanner(signupMsg);
 
-    const fullName = signupForm.fullname.value.trim();
+    const nameInput = signupForm.elements.fullname;
+    const emailInput = signupForm.elements.email;
+    const passwordInput = signupForm.elements.password;
+    const confirmInput = signupForm.elements.confirm;
+
+    if (!validateForm([nameInput, emailInput, passwordInput, confirmInput])) {
+      const firstInvalid = [nameInput, emailInput, passwordInput, confirmInput].find(
+        (input) => input.getAttribute("aria-invalid")
+      );
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    const button = signupForm.querySelector("button[type=submit]");
+    setBusy(button, true);
 
     const { data, error } = await supabase.auth.signUp({
-      email: signupForm.email.value.trim(),
-      password: signupForm.password.value,
+      email: emailInput.value.trim(),
+      password: passwordInput.value,
       // options.data goes into auth.users.raw_user_meta_data; the
       // handle_new_user() trigger reads it to fill profiles.full_name.
-      options: { data: { full_name: fullName } },
+      options: { data: { full_name: nameInput.value.trim() } },
     });
 
-    button.disabled = false;
+    setBusy(button, false);
 
     if (error) {
-      showMessage(signupMsg, friendlyError(error.message), "error");
+      showBanner(signupMsg, friendlyError(error.message));
       return;
     }
 
     // If email confirmation is switched on in Supabase, signUp returns a
     // user but no session yet, so there is nothing to redirect into.
     if (!data.session) {
-      showMessage(
+      showBanner(
         signupMsg,
-        "Account created. Check your email to confirm it, then log in.",
+        "Account created. Check your email to confirm it, then sign in.",
         "success"
       );
       signupForm.reset();
       return;
     }
 
-    showMessage(signupMsg, "Account created. Redirecting…", "success");
+    showBanner(signupMsg, "Account created. Redirecting…", "success");
     window.location.replace("index.html");
   });
 }

@@ -9,63 +9,258 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body id="top">
-  <div id="nav"></div>
+<body class="auth-page">
+  <main class="auth-shell">
+    <!-- Way back out of the sign-in screen -->
+    <a class="back-to-shop" href="index.html">
+      <span aria-hidden="true">←</span>
+      Back to shop
+    </a>
 
-  <main class="container">
-    <div class="auth-wrap">
-      <h1 class="visually-hidden">Log in or create an account</h1>
+    <!-- ===================================================================
+         Left: the hero panel (brand, headline, checkout progress, trust pill)
+         =================================================================== -->
+    <section class="auth-hero" aria-labelledby="hero-title">
+      <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-chars" aria-hidden="true">
+        <span class="ch ch-a">#</span>
+        <span class="ch ch-b">+</span>
+        <span class="ch ch-c">[ ]</span>
+        <span class="ch ch-d">{ }</span>
+        <span class="ch ch-e">//</span>
+        <span class="ch ch-f">+</span>
+        <span class="ch ch-g">&lt;/&gt;</span>
+        <span class="ch ch-h">#</span>
+      </div>
 
-      <p class="auth-brand">Kartify</p>
+      <div class="hero-top">
+        <p class="hero-brand">
+          <span class="brand-mark" aria-hidden="true">K</span>
+          <span class="brand-name">
+            <span class="brand-word">Kartify</span>
+            <span class="brand-sub">Online store</span>
+          </span>
+        </p>
 
-      <form id="login-form" class="card auth-card">
-        <p id="login-msg" class="msg" role="status" hidden></p>
+        <h1 id="hero-title" class="hero-title">
+          Shop Smarter.<br />
+          <span class="accent">Checkout Faster.</span>
+        </h1>
+        <p class="hero-tagline">Everything you need, delivered with confidence.</p>
+      </div>
 
-        <label>
-          Email
-          <input type="email" name="email" autocomplete="email" required />
-        </label>
-        <label>
-          Password
-          <input type="password" name="password" autocomplete="current-password" required />
-        </label>
-        <button type="submit">Log in</button>
-      </form>
+      <div class="hero-foot">
+        <!-- Checkout progress strip: CART is the current stage -->
+        <div class="checkout">
+          <p class="checkout-label">Checkout</p>
+          <ol class="checkout-steps">
+            <li class="step"><span class="dot" aria-hidden="true"></span>Browse</li>
+            <li class="step"><span class="dot" aria-hidden="true"></span>Select</li>
+            <li class="step is-current">
+              <span class="dot" aria-hidden="true"></span>Cart<span class="visually-hidden"> (current step)</span>
+            </li>
+            <li class="step"><span class="dot" aria-hidden="true"></span>Pay</li>
+            <li class="step"><span class="dot" aria-hidden="true"></span>Deliver</li>
+          </ol>
+        </div>
 
-      <h2 class="auth-divider">Create an account</h2>
+        <!-- Trust pill -->
+        <p class="secure-pill">
+          <span class="pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+          <span class="pill-word">Secure</span>
+          <span class="pill-divider" aria-hidden="true"></span>
+          <span class="pill-note">Payments are encrypted and protected.</span>
+        </p>
+      </div>
+    </section>
 
-      <form id="signup-form" class="card auth-card">
-        <p id="signup-msg" class="msg" role="status" hidden></p>
+    <!-- ===================================================================
+         Right: sign-in / create-account card
+         =================================================================== -->
+    <section class="auth-panel" aria-label="Account access">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button
+            type="button"
+            role="tab"
+            id="tab-signin"
+            class="auth-tab"
+            aria-selected="true"
+            aria-controls="panel-signin"
+            tabindex="0"
+          >Sign in</button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-signup"
+            class="auth-tab"
+            aria-selected="false"
+            aria-controls="panel-signup"
+            tabindex="-1"
+          >Create account</button>
+        </div>
 
-        <label>
-          Full name
-          <input type="text" name="fullname" autocomplete="name" required />
-        </label>
-        <label>
-          Email
-          <input type="email" name="email" autocomplete="email" required />
-        </label>
-        <label>
-          Password
-          <input type="password" name="password" autocomplete="new-password" minlength="6" required />
-        </label>
-        <button type="submit">Sign up</button>
-      </form>
-    </div>
+        <!-- Sign in -->
+        <div id="panel-signin" role="tabpanel" aria-labelledby="tab-signin" tabindex="0">
+          <p id="login-msg" class="auth-banner" role="alert" hidden></p>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                aria-describedby="login-email-error"
+              />
+              <p class="field-error" id="login-email-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="login-password">Password</label>
+                <a class="forgot-link" href="login.html?reset=1" title="Password reset is not set up yet">Forgot password?</a>
+              </div>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  autocomplete="current-password"
+                  aria-describedby="login-password-error"
+                />
+                <button type="button" class="pw-toggle" data-target="login-password" aria-label="Show password" aria-pressed="false">
+                  <svg class="icon-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="2.6" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden>
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 6.2A9.9 9.9 0 0 1 12 6.1c6.5 0 10 5.9 10 5.9a17 17 0 0 1-3.3 3.9" />
+                    <path d="M6.3 8.1A16.6 16.6 0 0 0 2 12s3.5 6.5 10 6.5a9.6 9.6 0 0 0 4.2-.9" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="login-password-error" hidden></p>
+            </div>
+
+            <button type="submit" class="auth-submit">Sign in</button>
+          </form>
+        </div>
+
+        <!-- Create account -->
+        <div id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" tabindex="0" hidden>
+          <p id="signup-msg" class="auth-banner" role="alert" hidden></p>
+
+          <form id="signup-form" class="auth-form" novalidate>
+            <div class="field">
+              <label for="signup-fullname">Full name</label>
+              <input
+                type="text"
+                id="signup-fullname"
+                name="fullname"
+                autocomplete="name"
+                placeholder="Alex Morgan"
+                aria-describedby="signup-fullname-error"
+              />
+              <p class="field-error" id="signup-fullname-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="signup-email">Email</label>
+              <input
+                type="email"
+                id="signup-email"
+                name="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                aria-describedby="signup-email-error"
+              />
+              <p class="field-error" id="signup-email-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="signup-password">Password</label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="signup-password"
+                  name="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  aria-describedby="signup-password-error"
+                />
+                <button type="button" class="pw-toggle" data-target="signup-password" aria-label="Show password" aria-pressed="false">
+                  <svg class="icon-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="2.6" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden>
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 6.2A9.9 9.9 0 0 1 12 6.1c6.5 0 10 5.9 10 5.9a17 17 0 0 1-3.3 3.9" />
+                    <path d="M6.3 8.1A16.6 16.6 0 0 0 2 12s3.5 6.5 10 6.5a9.6 9.6 0 0 0 4.2-.9" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="signup-password-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="signup-confirm">Confirm password</label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="signup-confirm"
+                  name="confirm"
+                  autocomplete="new-password"
+                  aria-describedby="signup-confirm-error"
+                />
+                <button type="button" class="pw-toggle" data-target="signup-confirm" aria-label="Show password" aria-pressed="false">
+                  <svg class="icon-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="2.6" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden>
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 6.2A9.9 9.9 0 0 1 12 6.1c6.5 0 10 5.9 10 5.9a17 17 0 0 1-3.3 3.9" />
+                    <path d="M6.3 8.1A16.6 16.6 0 0 0 2 12s3.5 6.5 10 6.5a9.6 9.6 0 0 0 4.2-.9" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="signup-confirm-error" hidden></p>
+            </div>
+
+            <button type="submit" class="auth-submit">Create account</button>
+          </form>
+        </div>
+
+        <!-- Card footer -->
+        <div class="auth-footer">
+          <p>Built for shoppers who want a faster checkout.</p>
+          <p class="auth-legal">
+            <a href="#">Terms</a>
+            <span aria-hidden="true">·</span>
+            <a href="#">Privacy</a>
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
-
-  <footer class="site-footer">
-    <a href="#top">Back to top</a>
-    <p class="footer-brand">Kartify · 2026</p>
-    <p class="footer-note">Demo store for a student project.</p>
-  </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
-    import { buildNav, initLoginPage } from "./js/auth.js";
-    buildNav();
+    import { initLoginPage } from "./js/auth.js";
+    import { initLoginHero } from "./js/login-hero.js";
+
     initLoginPage();
+    initLoginHero();
   </script>
 </body>
 </html>
