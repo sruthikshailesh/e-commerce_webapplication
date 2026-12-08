@@ -326,9 +326,9 @@ pre {
   display: flex;
   align-items: center;
   gap: var(--s5);
-  padding: 0 var(--s4);
-  max-width: var(--container);
-  margin: 0 auto;
+  /* Full-bleed bar, contents lined up with the container above it. */
+  padding-left: max(var(--s4), calc((100% - var(--container)) / 2));
+  padding-right: max(var(--s4), calc((100% - var(--container)) / 2));
   min-height: 38px;
   overflow-x: auto;
   scrollbar-width: thin;
