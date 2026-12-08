@@ -9,21 +9,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body id="top">
   <div id="nav"></div>
 
   <main class="container">
-    <header class="page-hero">
-      <h1>Shop</h1>
-      <p>Browse the catalog, open a product, and add what you like to your cart.</p>
-    </header>
+    <h1 class="visually-hidden">All products</h1>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span aria-hidden="true">›</span>
+      <span>All products</span>
+    </nav>
+
+    <p class="results-line">Showing products</p>
+
+    <h2 class="section-title">Featured products</h2>
 
     <p id="catalog-msg" class="msg info" role="status">Loading products…</p>
     <div id="product-list" class="product-grid"></div>
   </main>
 
   <footer class="site-footer">
-    <p>Kartify · 2026</p>
+    <a href="#top">Back to top</a>
+    <p class="footer-brand">Kartify · 2026</p>
+    <p class="footer-note">Demo store for a student project.</p>
   </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
