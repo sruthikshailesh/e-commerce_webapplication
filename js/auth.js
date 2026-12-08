@@ -87,16 +87,81 @@ export async function buildNav() {
 
   nav.textContent = "";
 
-  // A real <nav> element (not a plain div) with a label for screen readers.
-  const bar = document.createElement("nav");
-  bar.className = "nav";
-  bar.setAttribute("aria-label", "Main navigation");
+  // The whole site header: dark top bar, then the category strip. Built as a
+  // <header> so every page gets a semantic banner without editing six files.
+  const header = document.createElement("header");
+  header.className = "site-header";
+
+  const topbar = document.createElement("div");
+  topbar.className = "topbar";
 
   const brand = document.createElement("a");
   brand.href = "index.html";
   brand.className = "nav-brand";
   brand.textContent = "Kartify";
-  bar.appendChild(brand);
+  topbar.appendChild(brand);
+
+  // Search is visual only, to be wired later.
+  // Submitting reloads the catalog with ?q= in the URL; nothing reads it.
+  const search = document.createElement("form");
+  search.className = "nav-search";
+  search.setAttribute("role", "search");
+  search.setAttribute("aria-label", "Search products");
+  search.action = "index.html";
+  search.method = "get";
+
+  const searchLabel = document.createElement("label");
+  searchLabel.className = "visually-hidden";
+  searchLabel.setAttribute("for", "site-search");
+  searchLabel.textContent = "Search products";
+  search.appendChild(searchLabel);
+
+  const searchInput = document.createElement("input");
+  searchInput.id = "site-search";
+  searchInput.className = "nav-search-input";
+  searchInput.type = "search";
+  searchInput.name = "q";
+  searchInput.placeholder = "Search Kartify";
+  searchInput.autocomplete = "off";
+  search.appendChild(searchInput);
+
+  const searchButton = document.createElement("button");
+  searchButton.type = "submit";
+  searchButton.className = "nav-search-btn";
+  searchButton.setAttribute("aria-label", "Search");
+
+  // Magnifying glass, drawn with inline SVG (no icon library).
+  const svgNs = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(svgNs, "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("width", "18");
+  icon.setAttribute("height", "18");
+  icon.setAttribute("fill", "none");
+  icon.setAttribute("stroke", "currentColor");
+  icon.setAttribute("stroke-width", "2.2");
+  icon.setAttribute("stroke-linecap", "round");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("focusable", "false");
+
+  const lens = document.createElementNS(svgNs, "circle");
+  lens.setAttribute("cx", "11");
+  lens.setAttribute("cy", "11");
+  lens.setAttribute("r", "7");
+  icon.appendChild(lens);
+
+  const handle = document.createElementNS(svgNs, "path");
+  handle.setAttribute("d", "M16.5 16.5 21 21");
+  icon.appendChild(handle);
+
+  searchButton.appendChild(icon);
+  search.appendChild(searchButton);
+  topbar.appendChild(search);
+
+  // A real <nav> element (not a plain div) with a label for screen readers.
+  const bar = document.createElement("nav");
+  bar.className = "nav";
+  bar.setAttribute("aria-label", "Main navigation");
+  topbar.appendChild(bar);
 
   // Which page is open? Used only to highlight the matching link.
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
@@ -132,7 +197,28 @@ export async function buildNav() {
     addLink("Login", "login.html");
   }
 
-  nav.appendChild(bar);
+  // Category strip. These are visual placeholders chosen for the marketplace
+  // look: they all point at the catalog and do NOT filter anything. The
+  // "coming soon" note says so plainly instead of pretending they work.
+  const strip = document.createElement("div");
+  strip.className = "cat-strip";
+
+  for (const label of ["Catalog", "Electronics", "Home", "Fashion", "Books", "Sports"]) {
+    const link = document.createElement("a");
+    link.href = "index.html";
+    link.textContent = label;
+    if (label !== "Catalog") link.title = "Coming soon — a visual placeholder";
+    strip.appendChild(link);
+  }
+
+  const stripNote = document.createElement("span");
+  stripNote.className = "cat-note";
+  stripNote.textContent = "Categories coming soon";
+  strip.appendChild(stripNote);
+
+  header.appendChild(topbar);
+  header.appendChild(strip);
+  nav.appendChild(header);
 }
 
 // ---------------------------------------------------------------------------
