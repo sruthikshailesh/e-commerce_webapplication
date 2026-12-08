@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body id="top">
   <div id="nav"></div>
 
   <main class="container">
@@ -17,30 +17,40 @@
 
     <p id="product-msg" class="msg info" role="status">Loading product…</p>
 
+    <!-- Image | name + description | purchase box. On phones the buy box
+         moves up, directly under the image (see css/style.css). -->
     <article id="product-detail" class="product-detail" hidden>
       <div id="product-image" class="product-image-box"></div>
 
-      <div class="product-info">
+      <div class="product-title">
         <h1 id="product-name"></h1>
+      </div>
+
+      <div class="product-info">
+        <p id="product-description" class="description"></p>
+      </div>
+
+      <aside class="buy-box">
         <p id="product-price" class="price"></p>
         <p id="product-stock" class="stock"></p>
-        <p id="product-description" class="description"></p>
 
-        <div class="add-row">
-          <label class="qty-label">
-            Quantity
-            <input type="number" id="qty" min="1" step="1" value="1" />
-          </label>
-          <button type="button" id="add-to-cart">Add to cart</button>
-        </div>
+        <label class="qty-label">
+          Quantity
+          <input type="number" id="qty" min="1" step="1" value="1" />
+        </label>
 
+        <button type="button" id="add-to-cart">Add to cart</button>
+
+        <p class="ship-note">Ships from Kartify</p>
         <p id="add-msg" class="msg" role="status" hidden></p>
-      </div>
+      </aside>
     </article>
   </main>
 
   <footer class="site-footer">
-    <p>Kartify · 2026</p>
+    <a href="#top">Back to top</a>
+    <p class="footer-brand">Kartify · 2026</p>
+    <p class="footer-note">Demo store for a student project.</p>
   </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
