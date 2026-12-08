@@ -6,7 +6,7 @@
   <title>Shop · Kartify</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body id="top">
@@ -21,13 +21,57 @@
       <span>All products</span>
     </nav>
 
-    <p class="results-line">Showing products</p>
+    <!-- Result count (updates with search and category) + admin-only action -->
+    <div class="catalog-head">
+      <p id="results-line" class="results-line" role="status">Loading products…</p>
+
+      <div id="admin-bar" class="admin-bar" hidden>
+        <a class="btn btn-sm" href="admin.html">Add product</a>
+      </div>
+    </div>
 
     <h2 class="section-title">Featured products</h2>
 
     <p id="catalog-msg" class="msg info" role="status">Loading products…</p>
-    <div id="product-list" class="product-grid"></div>
+
+    <!-- Product grid, filled by js/catalog.js -->
+    <section class="catalog" aria-label="Products">
+      <div id="product-list" class="product-grid"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p id="empty-title" class="empty-title">No products match your search.</p>
+        <p id="empty-note" class="empty-note">Try another word or browse every category.</p>
+        <button type="button" id="clear-filters" class="btn">Clear filters</button>
+      </div>
+    </section>
   </main>
+
+  <!-- Product detail dialog, filled by js/catalog.js -->
+  <dialog id="product-modal" class="product-modal" aria-labelledby="modal-name">
+    <div class="modal-inner">
+      <div class="modal-media" id="modal-media"></div>
+
+      <div class="modal-body">
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">×</button>
+
+        <p class="card-category" id="modal-category"></p>
+        <h2 id="modal-name"></h2>
+        <p class="price" id="modal-price"></p>
+        <p class="stock" id="modal-stock"></p>
+        <p class="description" id="modal-desc"></p>
+
+        <div class="modal-buy">
+          <label class="qty-label">
+            Quantity
+            <input type="number" id="modal-qty" min="1" step="1" value="1" />
+          </label>
+          <button type="button" class="btn" id="modal-add">Add to cart</button>
+        </div>
+
+        <p id="modal-msg" class="msg" role="status" hidden></p>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer">
     <a href="#top">Back to top</a>

@@ -76,6 +76,46 @@ export async function logout() {
 // Nav bar
 // ---------------------------------------------------------------------------
 
+// Category strip labels, in display order. The first one shows everything.
+// catalog.js imports this list so the strip and the filter never drift apart.
+export const CATEGORY_LABELS = [
+  "All products",
+  "Electronics",
+  "Home & Living",
+  "Fashion",
+  "Books",
+  "Sports",
+];
+
+// Fills the small count beside the Cart link. Does nothing when the visitor is
+// logged out or the cart cannot be read.
+async function fillCartBadge(user) {
+  const badge = document.getElementById("cart-badge");
+  if (!badge || !user) return;
+
+  const { data, error } = await supabase
+    .from("cart_items")
+    .select("quantity")
+    .eq("user_id", user.id);
+
+  if (error || !data) return;
+
+  const count = data.reduce((total, row) => total + (Number(row.quantity) || 0), 0);
+  badge.textContent = count > 99 ? "99+" : String(count);
+  badge.hidden = count === 0;
+}
+
+// Used after adding to the cart so the badge updates without a reload.
+export async function refreshCartBadge() {
+  const user = await getCurrentUser();
+  if (user) {
+    await fillCartBadge(user);
+    return;
+  }
+  const badge = document.getElementById("cart-badge");
+  if (badge) badge.hidden = true;
+}
+
 // Draws the nav into <div id="nav">. Builds real elements instead of an HTML
 // string so nothing from the database can be injected as markup.
 export async function buildNav() {
@@ -123,6 +163,9 @@ export async function buildNav() {
   searchInput.name = "q";
   searchInput.placeholder = "Search Kartify";
   searchInput.autocomplete = "off";
+  // Keep ?q= in the box when a search was submitted from another page.
+  const startQuery = new URLSearchParams(window.location.search).get("q");
+  if (startQuery) searchInput.value = startQuery;
   search.appendChild(searchInput);
 
   const searchButton = document.createElement("button");
@@ -157,11 +200,35 @@ export async function buildNav() {
   search.appendChild(searchButton);
   topbar.appendChild(search);
 
+  // Right-hand side: the menu button (small screens) and the nav links.
+  const actions = document.createElement("div");
+  actions.className = "topbar-actions";
+
+  const menuButton = document.createElement("button");
+  menuButton.type = "button";
+  menuButton.className = "nav-toggle";
+  menuButton.setAttribute("aria-label", "Menu");
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-controls", "main-nav");
+  for (let i = 0; i < 3; i += 1) {
+    const line = document.createElement("span");
+    line.className = "nav-toggle-bar";
+    menuButton.appendChild(line);
+  }
+  actions.appendChild(menuButton);
+
   // A real <nav> element (not a plain div) with a label for screen readers.
   const bar = document.createElement("nav");
   bar.className = "nav";
+  bar.id = "main-nav";
   bar.setAttribute("aria-label", "Main navigation");
-  topbar.appendChild(bar);
+  actions.appendChild(bar);
+  topbar.appendChild(actions);
+
+  menuButton.addEventListener("click", () => {
+    const open = bar.classList.toggle("is-open");
+    menuButton.setAttribute("aria-expanded", String(open));
+  });
 
   // Which page is open? Used only to highlight the matching link.
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
@@ -176,11 +243,19 @@ export async function buildNav() {
       a.setAttribute("aria-current", "page");
     }
     bar.appendChild(a);
+    return a;
   }
 
   if (user) {
-    addLink("Catalog", "index.html");
-    addLink("Cart", "cart.html");
+    // "Catalog" is not repeated here: the category strip's first chip
+    // ("All products") is the catalog. The cart link carries the item count.
+    const cartLink = addLink("Cart", "cart.html");
+    const cartBadge = document.createElement("span");
+    cartBadge.className = "cart-badge";
+    cartBadge.id = "cart-badge";
+    cartBadge.hidden = true;
+    cartLink.appendChild(cartBadge);
+
     addLink("My Orders", "orders.html");
 
     // Admin link only for admins. Hiding it is a convenience, not security —
@@ -197,28 +272,27 @@ export async function buildNav() {
     addLink("Login", "login.html");
   }
 
-  // Category strip. These are visual placeholders chosen for the marketplace
-  // look: they all point at the catalog and do NOT filter anything. The
-  // "coming soon" note says so plainly instead of pretending they work.
-  const strip = document.createElement("div");
+  // Category strip: every link really filters the catalog. On index.html
+  // catalog.js intercepts the click and filters in place; on the other pages
+  // the link opens the catalog with that category already selected.
+  const strip = document.createElement("nav");
   strip.className = "cat-strip";
+  strip.setAttribute("aria-label", "Product categories");
 
-  for (const label of ["Catalog", "Electronics", "Home", "Fashion", "Books", "Sports"]) {
+  for (const label of CATEGORY_LABELS) {
     const link = document.createElement("a");
-    link.href = "index.html";
+    link.href = "index.html?category=" + encodeURIComponent(label);
     link.textContent = label;
-    if (label !== "Catalog") link.title = "Coming soon — a visual placeholder";
+    link.dataset.category = label;
     strip.appendChild(link);
   }
-
-  const stripNote = document.createElement("span");
-  stripNote.className = "cat-note";
-  stripNote.textContent = "Categories coming soon";
-  strip.appendChild(stripNote);
 
   header.appendChild(topbar);
   header.appendChild(strip);
   nav.appendChild(header);
+
+  // The badge needs one extra query; the header is already on screen.
+  if (user) await fillCartBadge(user);
 }
 
 // ---------------------------------------------------------------------------

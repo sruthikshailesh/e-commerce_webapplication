@@ -20,21 +20,25 @@
    1. Tokens
    --------------------------------------------------------------------------- */
 :root {
-  /* Surfaces and text */
+  /* Brand: dark slate anchor with a warm amber accent. */
   --brand-dark: #131921;
   --brand-mid: #232f3e;
-  --surface: #ffffff;
-  --page: #eaeded;
-  --text: #0f1111;
-  --text-muted: #565959;
-  --border: #d5d9d9;
+  --accent: #e8a84a;
+  --accent-hover: #d9993a;
+  --accent-soft: #fdf3e4;
 
-  /* Actions and states */
-  --accent: #f5a623;
-  --accent-hover: #e0951a;
-  --link: #0f5fcc;
+  /* Surfaces and text */
+  --surface: #ffffff;
+  --page: #f3f4f6;
+  --text: #111827;
+  --text-muted: #5b6472;
+  --border: #e2e5ea;
+  --border-strong: #c8cfd9;
+
+  /* Links and states */
+  --link: #1d4ed8;
   --success: #067d62;
-  --success-soft: #e6f4f0;
+  --success-soft: #e7f4f0;
   --danger: #b12704;
   --danger-soft: #fdf0ee;
   --warning: #c45500;
@@ -42,10 +46,15 @@
   --info-soft: #eef4fd;
 
   /* Shape */
-  --r-card: 8px;
-  --r-control: 8px;
+  --r-card: 12px;
+  --r-control: 10px;
   --r-pill: 999px;
-  --shadow: 0 1px 2px rgba(15, 17, 17, 0.08);
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+  --shadow-hover: 0 10px 26px rgba(17, 24, 39, 0.12);
+
+  /* Type and motion */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ease: 160ms ease;
 
   /* Spacing scale */
   --s1: 4px;
@@ -77,7 +86,7 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--text);
-  font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font);
   font-size: 15px;
   line-height: 1.45;
   display: flex;
@@ -189,11 +198,47 @@ pre {
   max-width: var(--container);
   margin: 0 auto;
   min-height: var(--bar-h);
-  padding: var(--s2) var(--s4);
+  padding: var(--s3) var(--s4);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--s4);
+  gap: var(--s5);
+}
+
+/* The nav links and the small-screen menu button share the right column. */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: var(--r-control);
+  background: transparent;
+  transition: background-color var(--ease), border-color var(--ease);
+}
+
+.nav-toggle:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.nav-toggle-bar {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: #fff;
 }
 
 /* Wordmark with a small amber square mark drawn in CSS (no image file). */
@@ -268,12 +313,17 @@ pre {
   background: var(--accent-hover);
 }
 
+.nav-search-btn {
+  transition: background-color var(--ease);
+}
+
 /* Nav links: white on dark, thin outline on hover. */
 .nav {
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: 2px;
   justify-content: flex-end;
+  min-width: 0;
 }
 
 .nav a,
@@ -300,19 +350,20 @@ pre {
 
 .nav a.active {
   border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--brand-dark);
   font-weight: 600;
 }
 
 /* Admin and Logout stay visually distinct from the plain links. */
 .nav a.nav-admin {
   color: var(--accent);
-  border-color: rgba(245, 166, 35, 0.55);
+  border-color: rgba(232, 168, 74, 0.55);
 }
 
 .nav a.nav-admin:hover {
   border-color: var(--accent);
-  background: rgba(245, 166, 35, 0.12);
+  background: rgba(232, 168, 74, 0.14);
 }
 
 .nav-logout {
@@ -320,38 +371,69 @@ pre {
   font-weight: 600;
 }
 
-/* Category strip: visual placeholders, they do not filter anything. */
+/* Item count on the Cart link. */
+.cart-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--brand-dark);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cart-badge[hidden] {
+  display: none;
+}
+
+/* Category strip: real filters, shown as chips. */
 .cat-strip {
   background: var(--brand-mid);
   display: flex;
   align-items: center;
-  gap: var(--s5);
+  gap: var(--s1);
   /* Full-bleed bar, contents lined up with the container above it. */
   padding-left: max(var(--s4), calc((100% - var(--container)) / 2));
   padding-right: max(var(--s4), calc((100% - var(--container)) / 2));
-  min-height: 38px;
+  min-height: 44px;
   overflow-x: auto;
   scrollbar-width: thin;
 }
 
 .cat-strip a {
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px var(--s3);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  color: rgba(255, 255, 255, 0.86);
   font-size: 14px;
-  padding: var(--s2) 0;
+  font-weight: 500;
   white-space: nowrap;
+  transition: background-color var(--ease), color var(--ease), border-color var(--ease);
 }
 
 .cat-strip a:hover {
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
   text-decoration: none;
 }
 
-.cat-note {
-  margin-left: auto;
-  padding-left: var(--s4);
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 12px;
-  white-space: nowrap;
+.cat-strip a.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--brand-dark);
+  font-weight: 600;
+}
+
+.cat-strip a.is-active:hover {
+  background: var(--accent-hover);
+  color: var(--brand-dark);
 }
 
 /* ---------------------------------------------------------------------------
@@ -428,17 +510,19 @@ button:hover:not(:disabled),
   border-color: var(--accent-hover);
 }
 
+.btn:disabled,
 .btn[aria-disabled="true"] {
-  background: #e7e9e9;
-  border-color: #e7e9e9;
+  background: #eceef1;
+  border-color: #e2e5ea;
   color: var(--text-muted);
   pointer-events: none;
 }
 
 button:disabled,
+.btn:disabled,
 .btn[aria-disabled="true"] {
   cursor: not-allowed;
-  opacity: 0.85;
+  opacity: 1;
 }
 
 /* Primary actions: amber with dark text. */
@@ -606,12 +690,46 @@ select:disabled {
 .msg.empty-state {
   text-align: center;
   padding: var(--s7) var(--s5);
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--border-strong);
   border-left-width: 1px;
   border-radius: var(--r-card);
   background: var(--surface);
   color: var(--text-muted);
   font-size: 15px;
+}
+
+.msg.empty-state a.btn {
+  display: inline-flex;
+  margin-top: var(--s3);
+}
+
+/* Catalog empty state (no matching products). */
+.empty-state {
+  display: block;
+  padding: var(--s7) var(--s5);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  text-align: center;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-title {
+  margin: 0 0 var(--s1);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.empty-note {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.empty-state .btn {
+  margin-top: var(--s4);
 }
 
 /* ---------------------------------------------------------------------------
@@ -660,19 +778,34 @@ select:disabled {
   color: #4a4f4f;
 }
 
+/* Stock badge: small and quiet so it never competes with the price. */
 .stock {
-  display: inline-block;
-  padding: 2px var(--s2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px 8px;
   border-radius: var(--r-pill);
   background: var(--success-soft);
-  color: var(--success);
-  font-size: 13px;
+  color: #05614c;
+  font-size: 11.5px;
   font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.stock::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
 }
 
 .stock.out {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: #eef0f3;
+  color: #6b7280;
 }
 
 /* ---------------------------------------------------------------------------
@@ -688,10 +821,30 @@ select:disabled {
   color: var(--link);
 }
 
+/* Live result count on the left, admin shortcut on the right. */
+.catalog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s2);
+}
+
 .results-line {
-  margin: 0 0 var(--s5);
+  margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 14px;
+}
+
+.admin-bar {
+  margin-left: auto;
+}
+
+.btn.btn-sm {
+  min-height: 34px;
+  padding: var(--s1) var(--s3);
+  font-size: 13.5px;
 }
 
 .section-title {
@@ -705,32 +858,61 @@ select:disabled {
   font-size: 20px;
 }
 
+.catalog {
+  margin-bottom: var(--s6);
+}
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s4);
-  margin-bottom: var(--s6);
 }
 
 .product-card {
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
-  padding: var(--s3);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-card);
   box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease);
 }
 
-/* Square image area, whole photo visible on a white ground. */
-.product-card > .product-image {
+.product-card:hover,
+.product-card:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+/* Consistent 4:3 image area; the photo is cropped to fill it. */
+.card-media {
+  display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  padding: var(--s2);
-  background: var(--surface);
-  border-radius: 6px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #f6f7f9;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.card-media:hover:not(:disabled) {
+  background: #f6f7f9;
+}
+
+.card-media .product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 200ms ease;
+}
+
+.product-card:hover .card-media .product-image,
+.product-card:focus-within .card-media .product-image {
+  transform: scale(1.03);
 }
 
 .product-image {
@@ -749,46 +931,196 @@ select:disabled {
   font-size: 13px;
 }
 
-.product-card > .product-image.placeholder {
-  border: 1px dashed var(--border);
+.card-media .product-image.placeholder {
+  border: 0;
+  border-radius: 0;
+  background: #f6f7f9;
+  font-size: 12px;
+}
+
+/* Faded picture for products that cannot be bought right now. */
+.product-card.is-out .card-media .product-image {
+  opacity: 0.6;
+  filter: grayscale(0.35);
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  padding: var(--s3) var(--s3) 0;
+}
+
+/* Muted category line above the title. */
+.card-category {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .product-name {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.35;
   margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The name is a button: it opens the detail dialog. */
+.card-title {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: calc(1.35em * 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.product-card .price {
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1.1;
+.card-title:hover {
+  color: var(--link);
+}
+
+/* Standard price format with lining figures, no superscript. */
+.price {
   margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The "$" is the first character of the formatted price: smaller and top
-   aligned, without splitting the value in JavaScript. */
-.product-card .price::first-letter {
-  font-size: 13px;
-  vertical-align: top;
+.card-actions {
+  padding: var(--s3);
+  margin-top: auto;
 }
 
-.product-card .stock {
-  align-self: flex-start;
-  font-size: 12px;
-}
-
-/* Full-width amber action at the bottom of each card. */
 .product-card .btn {
   width: 100%;
-  margin-top: auto;
+  min-height: 40px;
   font-size: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+   10b. Product detail dialog
+   --------------------------------------------------------------------------- */
+.product-modal {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(17, 24, 39, 0.3);
+  overflow: auto;
+}
+
+.product-modal::backdrop {
+  background: rgba(17, 24, 39, 0.55);
+}
+
+.modal-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.modal-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: #f6f7f9;
+  overflow: hidden;
+}
+
+.modal-media .product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-media .product-image.placeholder {
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  background: #f6f7f9;
+}
+
+.modal-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s5);
+}
+
+.modal-body h2 {
+  font-size: 22px;
+  padding-right: var(--s6);
+}
+
+.modal-body .price {
+  font-size: 26px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.modal-close:hover:not(:disabled) {
+  background: #f3f4f6;
+  color: var(--text);
+}
+
+.modal-body .description {
+  margin: var(--s1) 0 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.modal-buy {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin-top: var(--s2);
+}
+
+.modal-buy .qty-label {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.modal-buy .btn {
+  flex: 1 1 180px;
+  min-height: 44px;
+}
+
+.modal-body .msg {
+  margin: 0;
 }
 
 /* ---------------------------------------------------------------------------
@@ -891,6 +1223,8 @@ select:disabled {
 
 .buy-box .stock {
   align-self: flex-start;
+  font-size: 13px;
+  padding: 4px 11px;
 }
 
 .qty-label {
@@ -1417,42 +1751,60 @@ tbody tr:last-child td {
    16. Breakpoints
    --------------------------------------------------------------------------- */
 
-/* Phones: search on its own row, nav links scroll sideways. */
-@media (max-width: 760px) {
+/* Phones and small tablets: brand + menu button, then a full-width search,
+   then the nav links inside the collapsible menu. */
+@media (max-width: 860px) {
   .topbar {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--s2);
-    padding-bottom: var(--s3);
+    padding: var(--s2) var(--s3) var(--s3);
   }
 
   .nav-brand {
     justify-self: start;
   }
 
+  /* Let the menu button and the nav sit in the topbar grid themselves. */
+  .topbar-actions {
+    display: contents;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    justify-self: end;
+  }
+
   .nav-search {
+    grid-column: 1 / -1;
     grid-row: 2;
     width: 100%;
   }
 
   .nav {
+    display: none;
+    grid-column: 1 / -1;
     grid-row: 3;
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding-bottom: var(--s1);
-    scrollbar-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding-top: var(--s2);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
 
-  .nav::-webkit-scrollbar {
-    display: none;
+  .nav.is-open {
+    display: flex;
+  }
+
+  .nav a,
+  .nav-logout {
+    width: 100%;
+    justify-content: flex-start;
+    min-height: 44px;
   }
 
   .cat-strip {
-    gap: var(--s4);
-    min-height: 36px;
-  }
-
-  .cat-note {
-    display: none;
+    gap: 2px;
+    min-height: 46px;
   }
 
   .container {
@@ -1471,16 +1823,33 @@ tbody tr:last-child td {
     min-height: 40px;
   }
 
-  .product-name {
-    font-size: 13.5px;
+  .nav a,
+  .nav-logout {
+    min-height: 44px;
   }
 
-  .product-card .price {
-    font-size: 19px;
+  .product-name {
+    font-size: 14px;
   }
 
   .page-hero {
     padding: var(--s4);
+  }
+
+  .modal-body {
+    padding: var(--s4);
+  }
+}
+
+/* Dialog: image and details side by side once there is room. */
+@media (min-width: 720px) {
+  .modal-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .modal-media {
+    aspect-ratio: auto;
+    min-height: 100%;
   }
 }
 

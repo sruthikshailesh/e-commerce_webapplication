@@ -3,6 +3,51 @@ import { supabase } from "./supabase.js";
 import { getCurrentUser } from "./auth.js";
 import { formatMoney, productImage, showLoading, showMessage } from "./ui.js";
 
+// Adds a product to the signed-in user's cart, merging with a row that is
+// already there. Returns { ok, message, login } so the caller can show the
+// result (or send a guest to the login page) without duplicating the rules.
+export async function addToCart(product, quantity) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return { ok: false, login: true, message: "Log in to add items to your cart." };
+  }
+
+  const { data: existing, error: readError } = await supabase
+    .from("cart_items")
+    .select("id, quantity")
+    .eq("user_id", user.id)
+    .eq("product_id", product.id)
+    .maybeSingle();
+
+  if (readError) return { ok: false, message: readError.message };
+
+  const already = existing ? existing.quantity : 0;
+  const newQuantity = already + quantity;
+
+  if (newQuantity > product.stock) {
+    return {
+      ok: false,
+      message:
+        "You already have " + already + " in your cart, and only " +
+        product.stock + " are in stock.",
+    };
+  }
+
+  const { error: writeError } = existing
+    ? await supabase
+        .from("cart_items")
+        .update({ quantity: newQuantity })
+        .eq("id", existing.id)
+    : await supabase.from("cart_items").insert({
+        user_id: user.id,
+        product_id: product.id,
+        quantity: newQuantity,
+      });
+
+  if (writeError) return { ok: false, message: writeError.message };
+  return { ok: true, message: "Added to cart." };
+}
+
 // Called once by cart.html, after requireLogin().
 export async function initCartPage() {
   initCheckout(); // Phase 5 — unchanged
@@ -85,6 +130,15 @@ async function loadCart() {
   if (!data || data.length === 0) {
     showMessage(message, "Your cart is empty.", "info");
     message.classList.add("empty-state");
+
+    // Give the empty state a way out, back to the catalog.
+    const browse = document.createElement("a");
+    browse.className = "btn";
+    browse.href = "index.html";
+    browse.textContent = "Browse products";
+    message.appendChild(document.createElement("br"));
+    message.appendChild(browse);
+
     if (summary) summary.hidden = true;
     if (checkoutButton) checkoutButton.hidden = true;
     return;
