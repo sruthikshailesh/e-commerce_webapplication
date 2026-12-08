@@ -9,15 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body id="top">
   <div id="nav"></div>
 
   <main class="container">
     <div class="auth-wrap">
-      <header class="page-hero">
-        <h1>Welcome back</h1>
-        <p>Log in, or create an account to start shopping.</p>
-      </header>
+      <h1 class="visually-hidden">Log in or create an account</h1>
+
+      <p class="auth-brand">Kartify</p>
 
       <form id="login-form" class="card auth-card">
         <p id="login-msg" class="msg" role="status" hidden></p>
@@ -56,7 +55,9 @@
   </main>
 
   <footer class="site-footer">
-    <p>Kartify · 2026</p>
+    <a href="#top">Back to top</a>
+    <p class="footer-brand">Kartify · 2026</p>
+    <p class="footer-note">Demo store for a student project.</p>
   </footer>
 
   <!-- Supabase JS from CDN (UMD build -> window.supabase) -->
