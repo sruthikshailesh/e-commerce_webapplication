@@ -76,15 +76,16 @@ export async function logout() {
 // Nav bar
 // ---------------------------------------------------------------------------
 
-// Category strip labels, in display order. The first one shows everything.
+// Category strip, in display order. The first one shows everything. The slug is
+// what the product data and the URL hash use; the label is what people read.
 // catalog.js imports this list so the strip and the filter never drift apart.
-export const CATEGORY_LABELS = [
-  "All products",
-  "Electronics",
-  "Home & Living",
-  "Fashion",
-  "Books",
-  "Sports",
+export const CATEGORIES = [
+  { slug: "all", label: "All products" },
+  { slug: "electronics", label: "Electronics" },
+  { slug: "home-living", label: "Home & Living" },
+  { slug: "fashion", label: "Fashion" },
+  { slug: "books", label: "Books" },
+  { slug: "sports", label: "Sports" },
 ];
 
 // Fills the small count beside the Cart link. Does nothing when the visitor is
@@ -279,11 +280,13 @@ export async function buildNav() {
   strip.className = "cat-strip";
   strip.setAttribute("aria-label", "Product categories");
 
-  for (const label of CATEGORY_LABELS) {
+  for (const category of CATEGORIES) {
     const link = document.createElement("a");
-    link.href = "index.html?category=" + encodeURIComponent(label);
-    link.textContent = label;
-    link.dataset.category = label;
+    // The hash is the filter, so the link also works from other pages and can
+    // be refreshed or bookmarked.
+    link.href = "index.html#" + category.slug;
+    link.textContent = category.label;
+    link.dataset.category = category.slug;
     strip.appendChild(link);
   }
 
@@ -293,6 +296,10 @@ export async function buildNav() {
 
   // The badge needs one extra query; the header is already on screen.
   if (user) await fillCartBadge(user);
+
+  // The header is built after an auth round trip, so page scripts that style
+  // these links (the catalog's active category) wait for this event.
+  document.dispatchEvent(new CustomEvent("navready"));
 }
 
 // ---------------------------------------------------------------------------

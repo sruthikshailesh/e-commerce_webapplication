@@ -30,29 +30,33 @@ export function hideMessage(element) {
 }
 
 // A grey box shown when a product has no image, or the image URL is broken.
-function imagePlaceholder() {
+// The product name goes in it so the card still says what it is selling.
+function imagePlaceholder(label) {
   const div = document.createElement("div");
   div.className = "product-image placeholder";
-  div.textContent = "No image";
+  div.textContent = label || "No image";
   return div;
 }
 
 // Builds the product picture. If there is no URL, or the file fails to load,
 // we show the placeholder instead of a broken image icon.
 export function productImage(url, altText) {
-  if (!url) return imagePlaceholder();
+  if (!url) return imagePlaceholder(altText);
 
   const img = document.createElement("img");
   img.className = "product-image";
   img.alt = altText || "Product image";
   img.loading = "lazy";
-  img.src = url; // set as a property, never inside an HTML string
+
+  // The listener goes on before the URL, so a cached failure cannot beat it.
   img.addEventListener(
     "error",
     () => {
-      img.replaceWith(imagePlaceholder());
+      img.replaceWith(imagePlaceholder(altText));
     },
     { once: true }
   );
+
+  img.src = url; // set as a property, never inside an HTML string
   return img;
 }

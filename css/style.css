@@ -934,17 +934,23 @@ select:disabled {
   display: grid;
   place-items: center;
   aspect-ratio: 1 / 1;
+  padding: var(--s2);
   background: #f7f8f8;
   border: 1px dashed var(--border);
   border-radius: 6px;
   color: var(--text-muted);
   font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  overflow: hidden;
+  word-break: break-word;
 }
 
 .card-media .product-image.placeholder {
   border: 0;
   border-radius: 0;
   background: #f6f7f9;
+  padding: var(--s3);
   font-size: 12px;
 }
 
@@ -1006,6 +1012,25 @@ select:disabled {
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+/* Star rating under the price, quiet enough not to compete with it. */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating::before {
+  content: "★";
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1;
 }
 
 .card-actions {
@@ -1081,6 +1106,10 @@ select:disabled {
 
 .modal-body .price {
   font-size: 26px;
+}
+
+.modal-body .rating {
+  font-size: 13px;
 }
 
 .modal-close {
