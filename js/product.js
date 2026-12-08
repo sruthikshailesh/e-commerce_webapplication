@@ -42,7 +42,7 @@ export async function initProductPage() {
   message.hidden = true;
   detail.hidden = false;
 
-  document.title = product.name + " — Shop";
+  document.title = product.name + " — Kartify";
 
   document.getElementById("product-name").textContent = product.name;
 

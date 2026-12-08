@@ -1,4 +1,4 @@
--- E-Commerce Store — Phase 8: seed products.
+-- Kartify — Phase 8: seed products.
 --
 -- Run this in the Supabase SQL Editor after schema.sql.
 -- It is safe to run again. It does not delete anything.

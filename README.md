@@ -1,4 +1,4 @@
-# E-Commerce Store
+# Kartify
 
 A small online store built as a student project with plain HTML, CSS and vanilla JavaScript on the
 front end, and Supabase (PostgreSQL, Auth, Row Level Security and one RPC function) on the back end.

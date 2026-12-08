@@ -95,7 +95,7 @@ export async function buildNav() {
   const brand = document.createElement("a");
   brand.href = "index.html";
   brand.className = "nav-brand";
-  brand.textContent = "Shop";
+  brand.textContent = "Kartify";
   bar.appendChild(brand);
 
   // Which page is open? Used only to highlight the matching link.

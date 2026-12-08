@@ -1,4 +1,4 @@
--- E-Commerce Store schema — Phase 2: tables and the new-user trigger.
+-- Kartify schema — Phase 2: tables and the new-user trigger.
 --
 -- IMPORTANT: run this in a NEW Supabase project the first time. It uses plain
 -- "create table" (no "if not exists"), so re-running it in the same project
