@@ -271,11 +271,14 @@ pre {
   text-decoration: none;
 }
 
-/* Search: visual only. Submitting goes to the catalog, nothing is filtered. */
+/* Search: one control built from an input and a button. The wrapper owns the
+   height and the children stretch to fill it, so the two edges always match.
+   Submitting goes to the catalog; nothing is filtered here. */
 .nav-search {
   display: flex;
   align-items: stretch;
   min-width: 0;
+  height: 44px;
   border-radius: var(--r-control);
   overflow: hidden;
 }
@@ -283,13 +286,15 @@ pre {
 .nav-search-input {
   flex: 1 1 auto;
   min-width: 0;
-  height: 40px;
+  height: 100%;
+  margin: 0;
   padding: 0 var(--s3);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--r-control) 0 0 var(--r-control);
   background: #fff;
   color: var(--text);
   font: inherit;
+  line-height: normal;
 }
 
 .nav-search-input:focus-visible {
@@ -299,22 +304,27 @@ pre {
 
 .nav-search-btn {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 46px;
-  height: 40px;
-  display: grid;
-  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 0 var(--r-control) var(--r-control) 0;
   background: var(--accent);
   color: var(--brand-dark);
+  transition: background-color var(--ease);
 }
 
 .nav-search-btn:hover {
   background: var(--accent-hover);
 }
 
-.nav-search-btn {
-  transition: background-color var(--ease);
+/* No inline baseline gap under the magnifier. */
+.nav-search-btn svg {
+  display: block;
 }
 
 /* Nav links: white on dark, thin outline on hover. */
